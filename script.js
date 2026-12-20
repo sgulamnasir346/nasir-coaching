@@ -312,3 +312,13 @@ function phT(V){const n=2.5-.1*V,vt=25+V;if(Math.abs(n)<1e-9)return 7;return n>0
 function phr(I,Q){return 35*Q*I/(20+I)}
 function enz(T,H){const a=T<=37?Math.exp(-Math.pow((37-T)/16,2)):T<=55?Math.exp(-Math.pow((T-37)/9,2)):0;return a*Math.exp(-Math.pow((H-7)/2.2,2))*100}
 function ecgw(p){const g=(m,s)=>Math.exp(-Math.pow((p-m)/s,2)/2);return .12*g(.15,.025)-.1*g(.27,.008)+g(.30,.01)-.2*g(.33,.01)+.25*g(.55,.05)}
+
+// ===== Mobile polish: reveal on scroll, open profile on desktop =====
+(function(){document.documentElement.classList.add('js');
+ const wide=matchMedia('(min-width:769px)').matches;
+ document.querySelectorAll('.fac-more').forEach(d=>{if(wide)d.open=true});
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches||!('IntersectionObserver' in window))return;
+ const sel='.section-title,.fac-feature,.lab-card,.about-text,.about-img,.contact-info,.contact-form-wrapper'+(wide?',.course-card,.feature-item,.testimonial-card,.fac-card,.highlight-box':'');
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1});
+ document.querySelectorAll(sel).forEach(el=>{el.classList.add('reveal');io.observe(el)});
+})();
