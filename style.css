@@ -843,3 +843,69 @@ footer {
   .mobile-bar a.wa{background:#dcfce7;color:#15803d}
   .mobile-bar a.free{background:linear-gradient(135deg,var(--primary-blue),var(--primary-green));color:var(--white)}
 }
+
+
+/* ===================== v2 look ===================== */
+html,body{overflow-x:hidden}
+img{max-width:100%}
+.logo{white-space:nowrap}
+.section-title h2{position:relative;padding-bottom:16px}
+.section-title h2::after{content:'';position:absolute;left:50%;bottom:0;width:56px;height:4px;border-radius:4px;transform:translateX(-50%);background:linear-gradient(90deg,var(--primary-blue),var(--primary-green))}
+/* hero */
+.hero{position:relative;background:radial-gradient(circle at 88% 8%,rgba(16,185,129,.38),transparent 46%),linear-gradient(150deg,#0b2545 0%,#0369a1 78%);color:#fff}
+.hero-content h1{color:#fff}
+.hero-content h1 span{background:linear-gradient(90deg,#7dd3fc,#6ee7b7);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero-content p{color:#dbeafe}
+.hero .badge{background:rgba(255,255,255,.14);color:#a7f3d0;border:1px solid rgba(255,255,255,.22)}
+.subj-chips span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff;box-shadow:none}
+.subj-chips i{color:#6ee7b7}
+.hero .btn-primary{background:linear-gradient(135deg,#10b981,#059669);box-shadow:0 8px 20px rgba(16,185,129,.4)}
+.hero .btn-outline{color:#fff;border-color:rgba(255,255,255,.7)}
+.hero .btn-outline:hover{background:#fff;color:var(--dark-blue)}
+.hero-stats{gap:12px}
+.hero .stat-item{flex:1;text-align:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 8px}
+.hero .stat-item h3{color:#fff;white-space:nowrap}
+.hero .stat-item p{color:#bfdbfe}
+.hero-image img{border:4px solid rgba(255,255,255,.25);border-radius:28px;box-shadow:0 25px 50px rgba(0,0,0,.35)}
+/* courses */
+.courses{background:var(--white)}
+.course-card{border:1px solid #e2e8f0;box-shadow:none}
+.course-icon{width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,rgba(2,132,199,.12),rgba(16,185,129,.2));display:flex;align-items:center;justify-content:center;font-size:1.5rem}
+/* faculty */
+.faculty{background:linear-gradient(180deg,#f8fafc,#e8f3ff)}
+.fac-feature{background:linear-gradient(135deg,#0b2545,#0c4a6e);color:#fff;border-top:0;overflow:hidden}
+.fac-feature h3{color:#fff}
+.fac-feature p{color:#dbeafe}
+.fac-feature .fac-role{color:#6ee7b7!important}
+.fac-feature .fac-tag{background:rgba(255,255,255,.14);color:#a7f3d0}
+.fac-feature .fac-more summary,.fac-feature .fac-pub a{color:#6ee7b7}
+.fac-feature .fac-pub{background:rgba(255,255,255,.1);border-left-color:#6ee7b7;color:#dbeafe}
+.fac-feature .fac-pub strong{color:#fff}
+.fac-points{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.fac-points li{padding:6px 12px;border-radius:20px;background:#eff6ff;color:var(--dark-blue);font-size:.8rem;font-weight:600}
+.fac-points li::before{content:none}
+.fac-feature .fac-points li{background:rgba(255,255,255,.13);color:#fff}
+.fac-more .fac-points{display:grid;gap:8px}
+.fac-more .fac-points li{background:none;padding:0 0 0 22px;border-radius:0;font-weight:500;font-size:.88rem;color:inherit;position:relative}
+.fac-more .fac-points li::before{content:'\2713';position:absolute;left:0;color:var(--primary-green);font-weight:700}
+.fac-card{position:relative;border:1px solid #e2e8f0}
+.fac-card .fac-tag{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.96);color:var(--dark-blue);box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.fac-card img{aspect-ratio:1/1.05;object-position:top}
+.fac-body h3{font-size:1.15rem;margin-top:0}
+/* lab / stories */
+.lab-card{border:1px solid #e0f2fe}
+.testimonial-card{position:relative;overflow:hidden}
+.testimonial-card::before{content:'\201C';position:absolute;right:16px;top:-8px;font-size:5.5rem;line-height:1;color:rgba(2,132,199,.12);font-family:Georgia,serif}
+.features{background:var(--white)}
+@media(max-width:768px){
+  .logo{font-size:1rem;gap:6px}
+  .hero{padding:76px 0 28px}
+  .hero-content h1{font-size:1.55rem}
+  .subj-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:16px}
+  .subj-chips::-webkit-scrollbar{display:none}
+  .subj-chips span{flex:0 0 auto;font-size:.8rem;padding:6px 12px}
+  .hero-image img{max-height:240px}
+  .fac-feature{padding:20px}
+  .fac-feature img{max-height:280px}
+  .fac-points li{font-size:.76rem;padding:5px 10px}
+}
