@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Attendance | Gulam Nasir's Coaching</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="attendance.css">
+</head>
+<body>
+<header><img src="logo.png" alt="" width="64" height="64"><h1>Gulam Nasir’s Coaching</h1><p>Mark your attendance</p><a href="index.html">Back to website</a></header>
+<main>
+<form id="f">
+ <label>Your name<select name="id" required></select></label>
+ <label>Your 4-digit PIN<input name="pin" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" required autocomplete="off"></label>
+ <label>Subject<select name="subject" required></select></label>
+ <label>Board or course<select name="course" required></select></label>
+ <label>Teacher<select name="teacher" required></select></label>
+ <label>Batch timing<select name="batch" required></select></label>
+ <label>Mode<select name="mode" required></select></label>
+ <label>Today’s session code<input name="code" required autocomplete="off" autocapitalize="characters"></label>
+ <label>Status<select name="status" required></select></label>
+ <p id="msg" role="alert">Loading names…</p>
+ <button disabled>Mark attendance</button>
+ <p class="note"><b>Parental consent:</b> we record your name, class details, date, time and attendance status, and share attendance reports with your parent or guardian by WhatsApp or email. Students under 18 should use this form only after a parent or guardian has agreed. Parents may ask us to view, correct or delete records.</p>
+</form>
+<div id="done" role="status" hidden></div>
+</main>
+<script src="attendance.js"></script>
+</body>
+</html>
