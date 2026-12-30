@@ -37,10 +37,29 @@ ol.num{list-style:decimal-leading-zero;padding-left:2.2em}ol.num li{padding:5px 
 button,select{min-height:44px}input[type=range]{height:44px}input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
 @media(min-width:1024px){#tabs{display:none}}
 @media(max-width:1023px){main{max-width:700px}#lab{display:flex;flex-direction:column}.work{display:contents}.work>.card:first-child{order:1;position:sticky;top:0;z-index:5;padding:6px}#tabs{order:2;flex-wrap:nowrap;overflow-x:auto;flex:none}#tabs button{white-space:nowrap}#panel,#tab{order:3}#tabs{position:sticky;top:var(--sh,240px);z-index:4;background:var(--bg);padding:4px 0}.sec,#panel{scroll-margin-top:calc(var(--sh,240px) + 64px)}.app{grid-template-columns:1fr 1fr}}
+.hero{position:relative;overflow:hidden;text-align:center;color:#fff;border-radius:28px;padding:34px 16px;background:linear-gradient(120deg,#4f46e5,#7c3aed,#db2777,#f59e0b);background-size:300% 300%;animation:flow 12s ease infinite}
+.hero h1{margin:0;font-size:clamp(1.9rem,6vw,3.2rem)}.hero i{position:absolute;bottom:-40px;font-size:2rem;opacity:.55;animation:up 9s linear infinite;font-style:normal}.hero i:nth-child(2){animation-delay:3s}.hero i:nth-child(3){animation-delay:5s}.hero i:nth-child(4){animation-delay:1.5s}
+.hero button{position:relative;border:0;border-radius:99px;font-weight:700;background:#fff;color:#4f46e5;padding:10px 26px}#prog{max-width:420px;margin:16px auto 0;font-size:.9rem}.bar{height:10px;border-radius:9px;background:#ffffff55;overflow:hidden}.bar b{display:block;height:100%;background:#4ade80}
+@keyframes flow{50%{background-position:100% 50%}}@keyframes up{to{transform:translateY(-330px) rotate(360deg)}}@media(prefers-reduced-motion:reduce){.hero,.hero i{animation:none}}
+.how,.zones{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.how div{background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:14px;text-align:center}
+.zones button{color:#fff;border:4px solid transparent;border-radius:22px;padding:18px 6px;background:var(--c);font-weight:700}.zones button span{display:block;font-size:2.4rem}.zones button.sel{border-color:#fde047;box-shadow:0 0 0 3px var(--c)}
+#q{width:100%;border-radius:99px;padding:13px 20px}#quiz{margin:14px 0;border:2px solid #f59e0b}#quiz button{margin:4px}
+.zone{margin:26px 0}.zone>h2{color:#fff;background:var(--c);border-radius:16px;padding:12px 18px}.zone h3.topic{margin:18px 0 8px;color:var(--c)}
+.tile{display:flex;flex-direction:column;text-align:left}.tile .ico{font-size:2.4rem;width:64px;height:64px;display:grid;place-items:center;border-radius:20px;background:linear-gradient(135deg,var(--c),#ffffff)}.tile h4{margin:10px 0 4px;font-size:1.05rem}.tile p{margin:0 0 10px;font-size:.85rem;opacity:.8;flex:1}.tile button{width:100%;border:0;background:var(--c);color:#fff;font-weight:700}.done{color:#16a34a;font-weight:700;float:right}
+.soon{border:2px dashed var(--line);border-radius:16px;padding:12px;margin-top:14px}
+@media(max-width:600px){.how{grid-template-columns:1fr}.zones{gap:6px}.zones button span{font-size:1.7rem}.zones button{font-size:.85rem}}
 </style></head><body>
 <header><b>Virtual Science Lab</b><span><a href="index.html">Website</a> <button id="theme">Dark / Light</button></span></header>
 <main>
-<section id="home"><input id="q" placeholder="Search experiments" style="width:100%"><div class="row" id="filters"></div><p id="count"></p><div class="grid" id="cards"></div></section>
+<section id="home">
+<div class="hero"><i style="left:6%">⚛️</i><i style="left:30%">🧪</i><i style="left:62%">🧬</i><i style="left:86%">🔭</i>
+<h1>Play. Test. Discover.</h1><p>Your own science lab: change things, watch what happens, then learn why.</p>
+<button id="lucky">🎲 Surprise me</button><div id="prog"></div></div>
+<div class="how"><div>🔮 <b>1. Predict</b><br>Guess what will happen.</div><div>🎛️ <b>2. Experiment</b><br>Move the sliders and record.</div><div>💡 <b>3. Explain</b><br>Check the graph and theory.</div></div>
+<div class="zones" id="zones"></div>
+<input id="q" placeholder="🔍 Search experiments, e.g. lens, titration" aria-label="Search experiments"><div class="row" id="filters"></div>
+<div class="card" id="quiz"></div>
+<p id="count"></p><div id="cards"></div></section>
 <section id="lab" hidden><div class="row"><button id="back">← All labs</button><h2 id="title" style="margin:0"></h2></div>
 <div class="work"><div class="card"><canvas id="stage" width="760" height="440"></canvas></div><div class="row" id="tabs"></div><div class="card" id="panel"></div></div>
 <div id="tab"></div></section>
@@ -115,10 +134,27 @@ const fit=p=>{const m=p.length,sx=p.reduce((a,q)=>a+q[0],0),sy=p.reduce((a,q)=>a
 
 /* shell */
 const F={subject:'',board:'',std:''};
-[['subject',['Physics','Chemistry','Biology']],['board',Object.values(BOARDS)],['std',['9','10','11','12','Entrance Prep']]].forEach(([k,v])=>{const s=document.createElement('select');s.add(new Option('All '+{subject:'subjects',board:'boards',std:'standards'}[k],''));v.forEach(x=>s.add(new Option(x)));s.onchange=()=>{F[k]=s.value;list()};$('#filters').append(s)});
-const APP={1:'jaw rod sphere coin zero error least count',29:'burette flask pipette phenolphthalein methyl orange',48:'lamp beaker oxygen bubbles carbon dioxide'};
-function list(){const q=$('#q').value.toLowerCase();const r=experimentsData.filter(e=>(e.name+' '+e.subject+' '+(APP[e.id]||'')).toLowerCase().includes(q)&&(!F.subject||e.subject===F.subject)&&(!F.board||e.boards.includes(F.board))&&(!F.std||e.std.includes(F.std)));
-$('#count').textContent=r.length+' experiments';$('#cards').innerHTML=r.map(e=>`<div class="card" style="--c:${{Physics:'#4f46e5',Chemistry:'#0d9488',Biology:'#059669'}[e.subject]}"><small>${{Physics:'⚛️',Chemistry:'🧪',Biology:'🌿'}[e.subject]} ${e.subject}</small><h3>${e.name}</h3>${[...e.boards,...e.std].map(x=>`<span class="badge">${x}</span>`).join('')}<p>${SIM[e.id]?`<button class="on" onclick="openLab(${e.id})">Open lab</button>`:'<small>Coming soon</small>'}</p></div>`).join('')}
+[['board',Object.values(BOARDS)],['std',['9','10','11','12','Entrance Prep']]].forEach(([k,v])=>{const x=document.createElement('select');x.add(new Option('All '+{board:'boards',std:'standards'}[k],''));v.forEach(o=>x.add(new Option(o)));x.onchange=()=>{F[k]=x.value;list()};$('#filters').append(x)});
+const SUB={Physics:['⚛️','#4f46e5'],Chemistry:['🧪','#0d9488'],Biology:['🌿','#16a34a']};
+const ICON=['📏','🔩','🕰️','🌀','⚖️','🚢','🚀','🛷','🏗️','💧','🍯','☕','🔥','🌊','🎸','🔔','🪞','🔷','🔍','🔬','🌈','💡','🌉','🔋','🧭','📺','🔌','✨','🧫','🟣','🎨','🕵️'];
+const icon=e=>e.id===48?'🌱':ICON[e.id-1]||SUB[e.subject][0];
+const TOPICS=[[2,'Measurement'],[8,'Motion and forces'],[11,'Properties of matter'],[13,'Heat'],[16,'Waves and sound'],[21,'Light'],[27,'Electricity and electronics'],[28,'Modern physics'],[31,'Titrations and pH'],[43,'Chemical investigations'],[56,'Living systems']];
+let seen=[];try{seen=JSON.parse(localStorage.getItem('labsSeen'))||[]}catch(e){}
+function go(id){if(!seen.includes(id)){seen.push(id);try{localStorage.setItem('labsSeen',JSON.stringify(seen))}catch(e){}}openLab(id);scrollTo(0,0)}
+const tile=e=>`<div class="card tile" style="--c:${SUB[e.subject][1]}"><div>${seen.includes(e.id)?'<span class="done">⭐ Explored</span>':''}<div class="ico">${icon(e)}</div></div><h4>${e.name}</h4><p>${META[e.id].aim}</p><div>${e.std.map(x=>`<span class="badge">${x.length<3?'Std '+x:x}</span>`).join('')}</div><button onclick="go(${e.id})">▶ Start experiment</button></div>`;
+function list(){const q=$('#q').value.toLowerCase(),all=experimentsData,built=all.filter(e=>SIM[e.id]);
+ const r=all.filter(e=>(e.name+' '+e.subject+' '+(META[e.id]?META[e.id].aim:'')).toLowerCase().includes(q)&&(!F.subject||e.subject===F.subject)&&(!F.board||e.boards.includes(F.board))&&(!F.std||e.std.includes(F.std)));
+ const got=built.filter(e=>seen.includes(e.id)).length;
+ $('#prog').innerHTML=`⭐ You have explored <b>${got}</b> of ${built.length} labs<div class="bar"><b style="width:${100*got/built.length}%"></b></div>`;
+ $('#zones').innerHTML=Object.entries(SUB).map(([n,[i,c]])=>`<button style="--c:${c}" class="${F.subject===n?'sel':''}" aria-pressed="${F.subject===n}" data-s="${n}"><span>${i}</span>${n}<br><small>${built.filter(e=>e.subject===n).length} lab${built.filter(e=>e.subject===n).length>1?'s':''} ready</small></button>`).join('');
+ $('#zones').querySelectorAll('button').forEach(x=>x.onclick=()=>{F.subject=F.subject===x.dataset.s?'':x.dataset.s;list()});
+ $('#count').textContent=r.filter(e=>SIM[e.id]).length+' labs ready to play';
+ $('#cards').innerHTML=Object.entries(SUB).map(([n,[i,c]])=>{const m=r.filter(e=>e.subject===n);if(!m.length)return'';const soon=m.filter(e=>!SIM[e.id]);let from=0;
+  return`<div class="zone" style="--c:${c}"><h2>${i} ${n} Lab</h2>${TOPICS.map(([to,t])=>{const k=m.filter(e=>SIM[e.id]&&e.id>from&&e.id<=to);from=to;return k.length?`<h3 class="topic">${t}</h3><div class="grid">${k.map(tile).join('')}</div>`:''}).join('')}${soon.length?`<details class="soon"><summary>🔒 ${soon.length} more ${n} labs coming soon</summary>${soon.map(e=>`<span class="badge">${e.name}</span>`).join('')}</details>`:''}</div>`}).join('')||'<p>No experiments match. Try another word or filter.</p>'}
+let streak=0;
+function quiz(){const ids=Object.keys(SIM),id=+ids[Math.floor(Math.random()*ids.length)],l=SIM[id].quiz,[t,o,a]=l[Math.floor(Math.random()*l.length)],e=experimentsData[id-1];
+ $('#quiz').innerHTML=`<b>🧠 Quick challenge</b> · 🔥 streak <span id="st">${streak}</span><p><small>${icon(e)} ${e.name}</small><br>${t}</p>${o.map((x,i)=>`<button data-i="${i}">${x}</button>`).join('')}<p id="fb" aria-live="polite"></p><button id="nq">Next question →</button> <button onclick="go(${id})">Try this lab</button>`;
+ let tries=0;$('#quiz').querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>{const ok=+x.dataset.i===a;if(!tries++)streak=ok?streak+1:0;$('#st').textContent=streak;x.style.background=ok?'#16a34a':'#dc2626';x.style.color='#fff';$('#fb').textContent=ok?'🎉 Correct! Well done.':'🤔 Not yet. Try another option.'});$('#nq').onclick=quiz}
 
 const cv=$('#stage'),g=cv.getContext('2d'),DPR=Math.min(devicePixelRatio||1,3);cv.width=760*DPR;cv.height=440*DPR;g.scale(DPR,DPR);let cur,S,rows=[],paused=false,tab=0,last=0;
 const line=(a,b,c,d,col='#0f172a',w=1)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()};
@@ -694,5 +730,5 @@ function graph(t){if(cur.graph.none){t.innerHTML=`<p>${cur.graph.note}</p>`;retu
  const el=t.firstChild,img=c.getImageData(0,0,640,320);el.onpointermove=ev=>{const r=el.getBoundingClientRect(),px=(ev.clientX-r.left)*640/r.width,py=(ev.clientY-r.top)*320/r.height;c.putImageData(img,0,0);if(px<50||px>620||py<20||py>280)return;c.fillStyle='#94a3b8';c.fillRect(px,20,1,260);c.fillRect(50,py,570,1);c.fillStyle='#0f172a';c.fillText(`${(x0+(px-50)/570*(x1-x0)).toFixed(2)}, ${(y0+(280-py)/260*(y1-y0)).toFixed(2)}`,Math.min(px+6,540),py-6)}}
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);cur.down&&cur.down(...at(e))};cv.onpointermove=e=>cur.move&&cur.move(...at(e));cv.onpointerup=cv.onpointercancel=()=>S.drag=false;
 function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(cur&&!$('#lab').hidden){if(!paused){T+=dt;cur.tick&&cur.tick(dt)}g.clearRect(0,0,760,440);cur.draw()}requestAnimationFrame(loop)}
-$('#back').onclick=()=>{$('#lab').hidden=true;$('#home').hidden=false};$('#theme').onclick=()=>document.body.classList.toggle('dark');$('#q').oninput=list;list();requestAnimationFrame(loop);
+$('#lucky').onclick=()=>{const k=Object.keys(SIM);go(+k[Math.floor(Math.random()*k.length)])};$('#back').onclick=()=>{list();$('#lab').hidden=true;$('#home').hidden=false};$('#theme').onclick=()=>document.body.classList.toggle('dark');$('#q').oninput=list;list();quiz();requestAnimationFrame(loop);
 </script></body></html>
