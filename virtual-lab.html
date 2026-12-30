@@ -1,0 +1,698 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Virtual Science Lab | Gulam Nasir's Coaching</title>
+<style>
+:root{--bg:#f8fafc;--card:#fff;--ink:#0f172a;--line:#cbd5e1;--b:#0284c7;--g:#10b981}
+.dark{--bg:#0f172a;--card:#1e293b;--ink:#f1f5f9;--line:#475569}
+*{box-sizing:border-box}body{margin:0;font-family:Poppins,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,#0284c7,#10b981);color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center}header a{color:#fff}
+main{max-width:1200px;margin:auto;padding:12px}
+input,select,button{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+button{cursor:pointer}button.on{background:var(--b);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.badge{display:inline-block;font-size:.7rem;border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin:2px}
+.work{display:grid;grid-template-columns:65fr 35fr;gap:12px}@media(max-width:800px){.work{grid-template-columns:1fr}}
+canvas{width:100%;height:auto;background:#fff;border-radius:12px;touch-action:none}
+table{width:100%;border-collapse:collapse}td,th{border:1px solid var(--line);padding:4px;text-align:center}
+[hidden]{display:none!important}
+:root{--bg:#eef6ff}.dark{--bg:#0b1024}
+body{background-image:radial-gradient(circle at 10% 10%,#38bdf833,transparent 40%),radial-gradient(circle at 90% 30%,#a855f733,transparent 40%),radial-gradient(circle at 50% 95%,#10b98133,transparent 40%);background-attachment:fixed}
+header{background:linear-gradient(120deg,#2563eb,#7c3aed,#db2777)}
+.card{box-shadow:0 8px 24px #0f172a18;transition:.2s}.grid .card{border-top:6px solid var(--c)}.grid .card:hover{transform:translateY(-4px)}
+button{transition:.15s}button:hover{transform:translateY(-2px);border-color:#7c3aed}button.on,#panel button{background:linear-gradient(120deg,#2563eb,#7c3aed);color:#fff;border:0}
+th{background:linear-gradient(120deg,#bae6fd,#ddd6fe);color:#0f172a}tr:nth-child(even) td{background:#7c3aed14}
+#panel{border-top:6px solid #7c3aed}#panel b{color:#db2777}input[type=range]{accent-color:#7c3aed}
+.work{grid-template-columns:minmax(0,65fr) minmax(320px,35fr);gap:24px}@media(max-width:800px){.work{grid-template-columns:minmax(0,1fr)}}
+main{max-width:1100px}body{font-variant-numeric:tabular-nums}#lab{--acc:#4f46e5}
+.sheet{border-left:6px solid var(--acc);padding:4px 16px;max-width:64rem}.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 24px}.kv b{color:var(--acc)}
+.math{font:1.1rem Georgia,serif;text-align:center;padding:12px;border:1px solid var(--line);border-radius:12px;margin:12px 0}
+.tw{max-height:300px;overflow:auto}th{position:sticky;top:0}td{text-align:right}th small{display:block;font-weight:400}
+details{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
+
+:root{--bg:#f8fafc;--card:#fff}.dark{--bg:#0b1120;--card:#111827e6}.sec{margin:20px 0;padding:22px;line-height:1.7;border-top:4px solid var(--acc)}.sec h3{margin:0 0 14px;color:var(--acc)}
+.app{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.app span{border:1px solid var(--line);border-radius:99px;padding:8px 14px}
+ol.num{list-style:decimal-leading-zero;padding-left:2.2em}ol.num li{padding:5px 0}li.done span{text-decoration:line-through;opacity:.55}
+.res{background:linear-gradient(120deg,var(--acc),#7c3aed);color:#fff;border-radius:14px;padding:14px;font-weight:700;text-align:center}
+
+button,select{min-height:44px}input[type=range]{height:44px}input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
+@media(min-width:1024px){#tabs{display:none}}
+@media(max-width:1023px){main{max-width:700px}#lab{display:flex;flex-direction:column}.work{display:contents}.work>.card:first-child{order:1;position:sticky;top:0;z-index:5;padding:6px}#tabs{order:2;flex-wrap:nowrap;overflow-x:auto;flex:none}#tabs button{white-space:nowrap}#panel,#tab{order:3}#tabs{position:sticky;top:var(--sh,240px);z-index:4;background:var(--bg);padding:4px 0}.sec,#panel{scroll-margin-top:calc(var(--sh,240px) + 64px)}.app{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<header><b>Virtual Science Lab</b><span><a href="index.html">Website</a> <button id="theme">Dark / Light</button></span></header>
+<main>
+<section id="home"><input id="q" placeholder="Search experiments" style="width:100%"><div class="row" id="filters"></div><p id="count"></p><div class="grid" id="cards"></div></section>
+<section id="lab" hidden><div class="row"><button id="back">← All labs</button><h2 id="title" style="margin:0"></h2></div>
+<div class="work"><div class="card"><canvas id="stage" width="760" height="440"></canvas></div><div class="row" id="tabs"></div><div class="card" id="panel"></div></div>
+<div id="tab"></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const BOARDS={s:'Maharashtra SSC',h:'HSC (MHT-CET)',i:'ICSE',g:'IGCSE',a:'AS Level',l:'A Levels',j:'JEE Main',n:'NEET'};
+// name|boards|standards
+const RAW={Physics:`Vernier Callipers|ighajn|9,10,11
+Micrometer Screw Gauge|ighajn|9,10,11
+Pendulum & SHM (T² vs L)|ighajn|9,10,11,12
+Spring–Mass Oscillator|halj|12
+Principle of Moments / Lever|igj|9,10
+Density & Buoyancy (Archimedes)|sigj|9,10
+Projectile Motion|ghajn|9,10,11
+Friction on an Inclined Plane|haj|11
+Young’s Modulus (Searle’s)|hajn|11,12
+Surface Tension (Capillary Rise)|hjn|12
+Viscosity (Stokes’ Law)|hjn|11,12
+Newton’s Law of Cooling|hgj|9,10,12
+Specific Heat Capacity (Calorimetry)|ighajn|9,10,11
+Ripple Tank (v = fλ)|ga|9,10
+Sonometer (Vibrating Strings)|hj|12
+Resonance Tube (Speed of Sound)|hgajn|9,10,12
+Law of Reflection & Plane Mirror|sig|9,10
+Refraction (Glass Block & Prism)|sighjn|9,10,11
+Concave/Convex Mirrors & Lenses|sighjn|9,10,12
+Travelling Microscope (Refractive Index)|hjn|12
+Young’s Double-Slit / Laser Diffraction|haljn|12
+Ohm’s Law & I–V Curves|sighajn|9,10,12
+Meter Bridge (Wheatstone)|hjn|12
+Potentiometer (EMF / Internal Resistance)|hajn|12
+Galvanometer (Half-Deflection / Kelvin)|hjn|12
+Virtual Oscilloscope (CRO)|al|
+Semiconductor Diodes (p–n / Zener)|hljn|12
+Photoelectric Effect|hljn|12`,
+Chemistry:`Acid–Base Titration|ighaljn|9,10,11,12
+Redox Titration (KMnO4)|haljn|12
+pH & Universal Indicator|sigh|9,10,11
+Salt Analysis (Cations & Anions)|sighaljn|9,10,11,12
+Flame Tests|igajn|9,10
+Gas Tests (H2, O2, CO2)|sigh|9,10,11
+Metal Activity Series|sig|9,10
+Electrolysis (Hofmann Voltameter)|igal|9,10
+Separation (Distillation / Chromatography)|sighal|9,10,11
+Rates of Reaction|ghalj|9,10,12
+Thermochemistry / Enthalpy|haljn|12
+Chemical Equilibrium (Le Chatelier)|hal|11
+Functional Group Identification|shaljn|10,12
+Element Detection (Lassaigne’s Extract)|hjn|11
+3D Molecular Geometry (VSEPR)|hajn|11`,
+Biology:`Compound Microscope (Onion / Cheek)|sighan|9,10,11
+Mitosis & Meiosis Slides|sihan|10,12
+Osmosis in Potato / Raisins|sighan|9,10,11
+Food & Biomolecule Tests|ighan|9,10,11
+Photosynthesis Rate (Pondweed)|sighn|9,10,11
+Transpiration (Potometer)|ighan|9,10,12
+Enzyme Kinetics (Amylase + Starch)|ghaln|9,10,11
+Respiration & Seed Germination|sighn|9,10,11
+Human Anatomy & Blood Typing|ighn|9,10,11,12
+DNA Extraction, PCR & Gel Electrophoresis|hln|12
+Mendelian Genetics & Pedigree Charts|sihln|10,12
+Quadrats & Ecological Sampling|ghl|9,10,12
+Specimen Spotters / Dichotomous Keys|sighn|9,10,11,12`};
+let n=0;const experimentsData=Object.entries(RAW).flatMap(([subject,t])=>t.split('\n').map(line=>{const [name,b,s]=line.split('|');const std=s?s.split(','):[];if(/[jn]/.test(b))std.push('Entrance Prep');return{id:++n,name,subject,boards:[...b].map(c=>BOARDS[c]),std}}));
+
+/* science */
+const vernier=(d,ze,noise=0)=>{const t=Math.round((d+ze+noise)*10),msr=Math.floor(t/10),vsd=t-msr*10;return{msr,vsd,obs:t/10,corr:Math.round(t-ze*10)/10}};
+const pH=(V,Ca)=>{const c=(Ca*25-0.1*V)/(25+V),r=Math.sqrt(c*c/4+1e-14),H=c>=0?c/2+r:1e-14/(r-c/2);return -Math.log10(H)};
+const photo=(d,co2)=>{const I=(10/d)**2;return 40*I/(I+.25)*co2/(co2+.1)};
+const fit=p=>{const m=p.length,sx=p.reduce((a,q)=>a+q[0],0),sy=p.reduce((a,q)=>a+q[1],0),D=m*p.reduce((a,q)=>a+q[0]*q[0],0)-sx*sx;if(m<2||Math.abs(D)<1e-12)return null;const k=(m*p.reduce((a,q)=>a+q[0]*q[1],0)-sx*sy)/D;return[k,(sy-k*sx)/m]};
+
+/* shell */
+const F={subject:'',board:'',std:''};
+[['subject',['Physics','Chemistry','Biology']],['board',Object.values(BOARDS)],['std',['9','10','11','12','Entrance Prep']]].forEach(([k,v])=>{const s=document.createElement('select');s.add(new Option('All '+{subject:'subjects',board:'boards',std:'standards'}[k],''));v.forEach(x=>s.add(new Option(x)));s.onchange=()=>{F[k]=s.value;list()};$('#filters').append(s)});
+const APP={1:'jaw rod sphere coin zero error least count',29:'burette flask pipette phenolphthalein methyl orange',48:'lamp beaker oxygen bubbles carbon dioxide'};
+function list(){const q=$('#q').value.toLowerCase();const r=experimentsData.filter(e=>(e.name+' '+e.subject+' '+(APP[e.id]||'')).toLowerCase().includes(q)&&(!F.subject||e.subject===F.subject)&&(!F.board||e.boards.includes(F.board))&&(!F.std||e.std.includes(F.std)));
+$('#count').textContent=r.length+' experiments';$('#cards').innerHTML=r.map(e=>`<div class="card" style="--c:${{Physics:'#4f46e5',Chemistry:'#0d9488',Biology:'#059669'}[e.subject]}"><small>${{Physics:'⚛️',Chemistry:'🧪',Biology:'🌿'}[e.subject]} ${e.subject}</small><h3>${e.name}</h3>${[...e.boards,...e.std].map(x=>`<span class="badge">${x}</span>`).join('')}<p>${SIM[e.id]?`<button class="on" onclick="openLab(${e.id})">Open lab</button>`:'<small>Coming soon</small>'}</p></div>`).join('')}
+
+const cv=$('#stage'),g=cv.getContext('2d'),DPR=Math.min(devicePixelRatio||1,3);cv.width=760*DPR;cv.height=440*DPR;g.scale(DPR,DPR);let cur,S,rows=[],paused=false,tab=0,last=0;
+const line=(a,b,c,d,col='#0f172a',w=1)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()};
+const box=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+const text=(t,x,y,c='#0f172a',s=14)=>{g.fillStyle=c;g.font=s+'px sans-serif';g.fillText(t,x,y)};
+const dot=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+const ctl=(html)=>$('#panel').insertAdjacentHTML('beforeend',html);
+const slider=(k,label,min,max,step,fn)=>{ctl(`<label>${label}: <b id="v_${k}">${S[k]}</b><input type="range" id="${k}" min="${min}" max="${max}" step="${step}" value="${S[k]}" style="width:100%"></label>`);$('#'+k).oninput=e=>{S[k]=+e.target.value;$('#v_'+k).textContent=S[k];fn&&fn()}};
+const btn=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;$('#panel').append(b,' ');return b};
+const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*760/r.width,(e.clientY-r.top)*440/r.height]};
+
+const SIM={};let T=0;
+const grad=(x0,y0,x1,y1,...c)=>{const q=g.createLinearGradient(x0,y0,x1,y1);c.forEach((v,i)=>q.addColorStop(i/(c.length-1),v));return q};
+const ball=(x,y,r,a,b)=>{const q=g.createRadialGradient(x-r/3,y-r/3,1,x,y,r);q.addColorStop(0,a);q.addColorStop(1,b);return q};
+const rr=(x,y,w,h,r,c,st)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=c;g.fill();if(st){g.strokeStyle=st;g.lineWidth=1.5;g.stroke()}};
+const oval=(x,y,a,b,c,rot=0)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,rot,0,7);g.fill()};
+const poly=(c,...v)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<v.length;i+=2)g.lineTo(v[i],v[i+1]);g.fill()};
+SIM[1]={init:()=>({obj:'12.3',p:30,ze:0,noise:0,random:false,show:false}),
+head:['Object','MSR mm','VSD','Observed mm','Zero error mm','Corrected mm'],
+setup(){ctl('<p>Object <select id="obj"><option value="12.3">Rod</option><option value="17.6">Sphere</option><option value="24.8">Coin</option><option value="0">None (check zero)</option></select></p>');
+ const place=()=>{S.p=Math.max(S.p,+S.obj);$('#p').value=S.p;$('#v_p').textContent=S.p};
+ $('#obj').onchange=e=>{S.obj=e.target.value;S.p=+S.obj;S.noise=0;place()};
+ slider('p','Jaw opening (or drag the jaw)',0,45,.1,()=>{S.noise=0;place()});
+ slider('ze','Zero error (mm)',-.5,.5,.1);
+ ctl('<p><label><input type="checkbox" id="rnd"> Random error</label> <label><input type="checkbox" id="show"> Show answer</label></p><p id="out"></p>');
+ $('#rnd').onchange=e=>{S.random=e.target.checked;S.noise=0};$('#show').onchange=e=>S.show=e.target.checked;
+ btn('Close jaws on object',()=>{S.p=+S.obj;S.noise=S.random?(Math.floor(Math.random()*3)-1)/10:0;place()})},
+down(x){S.drag=true;this.move(x)},move(x){if(S.drag){S.p=Math.round(Math.max(+S.obj,Math.min(45,(x-80)/10))*10)/10;S.noise=0;$('#p').value=S.p;$('#v_p').textContent=S.p}},
+draw(){const r=vernier(S.p,S.ze,S.noise),X=80+S.p*10,steel=grad(0,88,0,130,'#f8fafc','#94a3b8','#e2e8f0','#64748b');
+ box(0,0,760,440,grad(0,0,0,440,'#fef3c7','#fcd9a8'));for(let y=20;y<440;y+=34)line(0,y,760,y+8,'#b4530922');
+ rr(X+60,104,670-X+60,6,2,'#64748b');rr(30,90,710,34,4,steel,'#475569');
+ poly(steel,50,90,80,90,80,212,70,212,50,170);poly(steel,58,90,80,90,80,62);
+ poly(steel,X,124,X+30,124,X+30,170,X+10,212,X,212);poly(steel,X,90,X+22,90,X,62);
+ rr(X,86,112,46,6,'rgba(96,165,250,.45)','#1d4ed8');oval(X+55,80,11,7,ball(X+55,80,11,'#fde68a','#b45309'));for(let k=-8;k<=8;k+=4)line(X+55+k,75,X+55+k,85,'#78350f');
+ for(let m=0;m<=60;m++){line(80+m*10,90,80+m*10,m%10?(m%5?97:101):106);if(!(m%10))text(m/10,76+m*10,120,'#0f172a',12)}text('cm',700,120,'#0f172a',11);
+ for(let k=0;k<=10;k++)line(X+k*9,124,X+k*9,k%5?129:132,'#1e3a8a');
+ [56,73].forEach(x=>{dot(x,108,3,'#475569');line(x-2,108,x+2,108,'#fff')});
+ const w=S.obj*10,cx=80+w/2;
+ if(+S.obj){oval(cx,222,w/2,6,'#0002');
+  if(S.obj==='12.3'){box(80,145,w,66,grad(80,0,80+w,0,'#92400e','#fbbf24','#fff7ed','#b45309'));oval(cx,145,w/2,9,'#fcd34d');oval(cx,211,w/2,9,'#b45309')}
+  else if(S.obj==='17.6')oval(cx,170,w/2,w/2,ball(cx,170,w/2,'#fecaca','#991b1b'));
+  else{oval(cx,170,w/2,46,ball(cx,170,w/2,'#fef9c3','#ca8a04'));g.strokeStyle='#854d0e';g.lineWidth=2;g.beginPath();g.ellipse(cx,170,w/2-10,38,0,0,7);g.stroke();text('₹5',cx-18,182,'#713f12',32)}}
+ text('🔍 Magnifier: main scale (mm) above, vernier below',60,250,'#1e3a8a',15);rr(40,262,680,150,22,'#475569');rr(46,268,668,138,18,grad(0,268,0,406,'#fff','#dbeafe'));box(46,330,668,3,'#64748b');
+ const a=r.msr-2,px=m=>70+(m-a)*46;
+ for(let m=a;m<=a+13;m++){line(px(m),290,px(m),330,'#0f172a',2);text(m,px(m)-7,286);line(px(m)+23,316,px(m)+23,330,'#64748b')}
+ for(let k=0;k<=10;k++){const x=px(r.obs+.9*k),hit=S.show&&k===r.vsd;if(x>712)continue;if(hit)rr(x-9,292,18,104,8,'#fde04788');line(x,333,x,k%5?368:376,hit?'#dc2626':'#2563eb',hit?3:2);text(k,x-4,393,'#1d4ed8')}
+ g.strokeStyle='#ffffffaa';g.lineWidth=6;g.beginPath();g.arc(100,330,45,3.4,4.4);g.stroke();
+ const out=$('#out');if(!S.warn||S.p===+S.obj)out.innerHTML=S.show?`MSR ${r.msr} mm + ${r.vsd} × 0.1 = <b>${r.obs} mm</b><br>Corrected: ${r.corr} mm`:'Read the magnifier, then Record. Least count 0.1 mm.'},
+record(){if(+S.obj&&S.p!==+S.obj){$('#out').textContent='Close the jaws on the object first.';S.warn=1;return null}const r=vernier(S.p,S.ze,S.noise);return[$('#obj').selectedOptions[0].text,r.msr,r.vsd,r.obs,S.ze,r.corr]},
+graph:{x:5,y:3,xl:'Corrected (mm)',yl:'Observed (mm)',note:'Intercept = zero error, slope should be 1. Use different objects.'},
+theory:'Aim: measure a diameter. LC = 1 MSD − 1 VSD = 1 − 0.9 = 0.1 mm. Observed = MSR + (coinciding VSD × LC). Corrected = Observed − zero error (with its sign).',
+traps:'Subtract zero error with its sign: a negative error gets added. Do not mix cm and mm. MSR is the main scale mark just before the vernier zero.',
+quiz:[['Least count here is',['0.1 mm','1 mm','0.01 mm'],0],['Zero error is +0.2 mm, observed 12.5 mm. Corrected value?',['12.7 mm','12.3 mm','12.5 mm'],1],['MSR 17 mm, VSD 6. Observed?',['17.6 mm','23 mm','17.06 mm'],0]]};
+
+SIM[29]={init:()=>({V:0,Ca:(80+Math.floor(Math.random()*41))/1000,ind:'ph',flow:false,swirl:0,drop:0,acc:0,curve:[[0,0]]}),
+head:['Reading','Burette volume mL','pH'],
+setup(){S.curve=[[0,pH(0,S.Ca)]];ctl('<p>25 mL HCl (unknown) in flask, 0.100 M NaOH in burette.</p><p>Indicator <select id="ind"><option value="ph">Phenolphthalein</option><option value="mo">Methyl orange</option></select></p><p id="out"></p>');
+ $('#ind').onchange=e=>S.ind=e.target.value;
+ btn('1 drop (0.05 mL)',()=>this.add(.05));btn('+1 mL',()=>this.add(1));const b=btn('Open / close tap',()=>S.flow=!S.flow);btn('New sample',()=>openLab(29))},
+add(v){S.V=Math.min(50,Math.round((S.V+v)*100)/100);S.curve.push([S.V,pH(S.V,S.Ca)]);S.swirl=1;S.drop=1},
+down(x,y){if(x>100&&x<300&&y<260)S.flow=!S.flow},
+tick(dt){if(S.flow){S.acc+=dt*(S.V<18?2:.25);if(S.acc>=.05){const v=Math.floor(S.acc/.05)*.05;S.acc-=v;this.add(v)}if(S.V>=50)S.flow=false}S.swirl=Math.max(0,S.swirl-dt);S.drop=Math.max(0,S.drop-dt*3)},
+draw(){const p=pH(S.V,S.Ca),cl=t=>Math.max(0,Math.min(1,t)),mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*cl(t)));
+ const c=S.ind==='ph'?`rgba(236,72,153,${.12+.75*cl((p-8.2)/1.8)})`:`rgb(${mix([239,68,68],[250,204,21],(p-3.1)/1.3)})`;
+ box(0,0,760,440,grad(0,0,0,440,'#ecfeff','#e0e7ff'));for(let x=0;x<760;x+=50)line(x,0,x,428,'#94a3b833');for(let y=0;y<428;y+=50)line(0,y,760,y,'#94a3b833');
+ box(0,428,760,12,'#92400e');rr(60,416,120,12,3,'#334155');box(72,8,8,410,grad(72,0,80,0,'#64748b','#f1f5f9','#475569'));rr(72,118,118,9,3,'#475569');rr(180,110,40,25,4,'#1e293b');
+ rr(186,16,28,208,8,'#ffffffaa','#64748b');const L=22+S.V*3.8;box(190,L,20,220-L,grad(190,0,210,0,'#38bdf8','#e0f2fe','#0ea5e9'));oval(200,L,10,3,'#0369a1');oval(200,L-1,9,2,'#e0f2fe');
+ for(let v=0;v<=50;v++){const y=22+v*3.8;line(214,y,v%10?(v%5?218:221):225,y,'#334155');if(!(v%10))text(v,229,y+4,'#0f172a',11)}line(193,28,193,210,'#fff',2);
+ poly('#94a3b8',190,224,210,224,203,236,197,236);rr(180,230,40,10,4,'#7c3aed');g.save();g.translate(200,235);g.rotate(S.flow?1.57:0);rr(-4,-17,8,34,4,'#a855f7');g.restore();poly('#cbd5e1',196,240,204,240,201,262,199,262);text(S.flow?'● tap open':'○ tap closed',96,258,S.flow?'#16a34a':'#475569',13);
+ rr(118,421,164,7,2,'#fff','#94a3b8');
+ if(S.drop||S.flow)for(let k=0;k<(S.flow?3:1);k++){const y=S.flow?265+((T*160+k*30)%90):265+(1-S.drop)*90;oval(200,y,3,5,'#0ea5e9')}
+ const w=Math.sin(S.swirl*25)*8*S.swirl,fy=350-S.V*.5;
+ poly(c,200-34-(fy-350)*-.5+w,fy,234+(fy-350)*.5+w,fy,270+w,420,130+w,420);oval(200+w,fy,34+(fy-320)*.4,4+S.swirl*4,'#ffffff66');
+ if(S.swirl){g.strokeStyle='#fff';g.lineWidth=2;for(let k=0;k<3;k++){g.beginPath();g.ellipse(200+w,fy+18+k*14,18+k*9,4,0,T*9+k,T*9+k+3.5);g.stroke()}}
+ g.strokeStyle='#475569';g.lineWidth=2.5;g.beginPath();g.moveTo(180+w,276);g.lineTo(180+w,320);g.lineTo(130+w,420);g.quadraticCurveTo(200+w,430,270+w,420);g.lineTo(220+w,320);g.lineTo(220+w,276);g.stroke();oval(200+w,276,22,4,'#94a3b8');
+ [['50',382],['100',352]].forEach(([t,y])=>{line(190+w,y,210+w,y,'#475569');text(t+' mL',214+w,y+4,'#475569',10)});line(186+w,330,148+w,408,'#fff',3);
+ rr(372,18,378,392,14,'#fff','#c7d2fe');text('📈 pH vs volume of NaOH',460,42,'#4338ca',15);
+ for(let k=0;k<=14;k+=2){const y=380-k*22;line(400,y,730,y,'#e2e8f0');text(k,380,y+4,'#475569',11)}for(let v=0;v<=50;v+=10){const x=400+v*6.6;line(x,72,x,380,'#e2e8f0');text(v,x-6,397,'#475569',11)}
+ line(400,66,400,380);line(400,380,736,380);
+ S.curve.forEach((q,i)=>{if(i)line(400+S.curve[i-1][0]*6.6,380-S.curve[i-1][1]*22,400+q[0]*6.6,380-q[1]*22,'#db2777',3)});dot(400+S.V*6.6,380-p*22,7,'#db277755');dot(400+S.V*6.6,380-p*22,4,'#be185d');
+ ['#dc2626','#ea580c','#f59e0b','#eab308','#84cc16','#22c55e','#10b981','#14b8a6','#06b6d4','#0ea5e9','#3b82f6','#6366f1','#8b5cf6','#7c3aed','#581c87'].forEach((col,k)=>box(400+k*22,48,22,12,col));const m=411+p*22;g.save();g.beginPath();g.arc(130,175,42,0,7);g.fillStyle='#fff';g.fill();g.clip();const ly=175;box(96,ly,44,50,'#7dd3fc');oval(118,ly,22,6,'#fff');for(let k=Math.ceil((S.V-.6)*10);k<=(S.V+.6)*10;k++){if(k<0||k>500)continue;const y=ly+(k/10-S.V)*70;line(140,y,k%5?148:154,y,'#0f172a');if(k%5===0)text((k/10).toFixed(1),148,y-2,'#0f172a',10)}g.restore();g.strokeStyle='#475569';g.lineWidth=4;g.beginPath();g.arc(130,175,42,0,7);g.stroke();text('meniscus zoom',90,232,'#475569',11);poly('#0f172a',m-6,66,m+6,66,m,59);
+ $('#out').innerHTML=`Burette: <b>${S.V.toFixed(2)} mL</b><br>pH meter: <b>${p.toFixed(2)}</b>`},
+record(){return[rows.length+1,+S.V.toFixed(2),+pH(S.V,S.Ca).toFixed(2)]},
+graph:{x:1,y:2,xl:'Volume (mL)',yl:'pH',nofit:true,note:'A titration curve is not a straight line, so no best fit. Find the steep jump, then M(HCl) = 0.100 × V / 25.'},
+theory:'Aim: find the molarity of HCl. HCl + NaOH → NaCl + H₂O. M(acid) × V(acid) = M(base) × V(base). Phenolphthalein changes at pH 8.2–10, methyl orange at 3.1–4.4.',
+traps:'Read the bottom of the meniscus at eye level. Do not rinse the conical flask with the acid. Repeat until two titres agree within 0.10 mL.',
+quiz:[['Phenolphthalein in acid is',['pink','colourless','yellow'],1],['Equivalence pH for a strong acid and strong base at 25 °C',['7','9','5'],0],['25 mL HCl needs 20 mL of 0.100 M NaOH. M(HCl)?',['0.125 M','0.080 M','0.100 M'],1]]};
+
+SIM[48]={init:()=>({d:20,co2:.2,random:false,b:[],acc:0,count:0}),
+head:['d cm','1/d² (×10⁻³)','NaHCO₃ %','Bubbles per min'],
+setup(){const reset=()=>{S.count=0;S.acc=0;S.b=[]};slider('d','Lamp distance (cm), or drag the lamp',10,50,1,reset);slider('co2','NaHCO₃ (CO₂ supply) %',0,.5,.05,reset);
+ ctl('<p><label><input type="checkbox" id="rnd"> Random error</label></p><p id="out"></p>');$('#rnd').onchange=e=>S.random=e.target.checked},
+down(x){S.drag=true;this.move(x)},move(x){if(S.drag){S.d=Math.round(Math.max(10,Math.min(50,(520-x)/10)));$('#d').value=S.d;$('#v_d').textContent=S.d;S.count=0}},
+tick(dt){S.acc+=photo(S.d,S.co2)/60*dt;while(S.acc>=1){S.acc--;S.count++;S.b.push({x:580+Math.random()*20,y:300})}S.b.forEach(b=>b.y-=70*dt);S.b=S.b.filter(b=>b.y>130)},
+draw(){const L=520-S.d*10,I=(10/S.d)**2;
+ box(0,0,760,440,grad(0,0,0,440,'#1e1b4b','#3730a3'));for(let k=0;k<30;k++)dot((k*137)%760,(k*71)%110,1,'#ffffff55');
+ box(0,388,760,52,grad(0,388,0,440,'#b45309','#78350f'));
+ g.fillStyle=`rgba(254,240,138,${.12+.55*I})`;g.beginPath();g.moveTo(L,172);g.lineTo(520,100);g.lineTo(520,388);g.lineTo(L,208);g.fill();
+ g.fillStyle=ball(L,190,60,`rgba(253,224,71,${.3+.6*I})`,'#fde04700');g.beginPath();g.arc(L,190,60,0,7);g.fill();
+ box(L-4,210,8,170,grad(L-4,0,L+4,0,'#475569','#e2e8f0','#475569'));oval(L,384,30,8,'#334155');dot(L-2,190,19,ball(L-2,190,19,'#fff','#facc15'));poly('#ef4444',L-36,180,L-10,164,L-10,216,L-36,200);oval(L-10,190,5,26,'#fca5a5');dot(L+2,190,12,ball(L+2,190,12,'#fff','#facc15'));
+ rr(520,128,150,260,12,'#bae6fd55','#e0f2fe');g.fillStyle=grad(0,145,0,385,'#7dd3fccc','#0369a1cc');g.fillRect(523,145,144,240);
+ g.strokeStyle='#e0f2fe';g.lineWidth=2;g.beginPath();for(let x=523;x<=667;x+=4)g.lineTo(x,145+Math.sin(x/11+T*3)*2);g.stroke();
+ for(let y=170;y<370;y+=20)line(650,y,y%60===50?632:640,y,'#e0f2fe');
+ oval(592,378,55,8,'#a16207');for(let k=0;k<9;k++)dot(550+k*10,378+(k%3)*2,4,'#d6d3d1');
+ const sw=y=>Math.sin(T*2+y/30)*(380-y)*.05;for(let y=378;y>296;y-=5)line(590+sw(y),y,590+sw(y-5),y-5,'#166534',5);
+ for(let y=366;y>296;y-=11)[-1,1].forEach(d=>{const x=590+sw(y)+d*17,c=d<0?'#22c55e':'#4ade80';oval(x,y-6,19,5,c,d*-.45);line(590+sw(y),y,x+d*13,y-12,'#14532d')});
+ poly('#ffffff33',548,340,632,340,598,268,582,268);line(548,340,582,268,'#fff');line(632,340,598,268,'#fff');rr(578,78,24,192,11,'#ffffff30','#fff');const gas=Math.min(60,S.count*3);box(580,80,20,gas,'#f8fafccc');oval(590,80+gas,10,2.5,'#fff');text('O₂',608,96,'#fff',13);
+ rr(692,160,9,180,5,'#fff');box(694,250,5,88,'#ef4444');dot(696,340,10,'#ef4444');for(let y=170;y<320;y+=12)line(701,y,708,y,'#fff');text('25 °C',682,372,'#fff',13);
+ S.b.forEach(b=>{const x=b.x+Math.sin(b.y/9)*3,r=3.5+(300-b.y)/60;dot(x,b.y,r,'#e0f2fe99');dot(x-r/3,b.y-r/3,r/3,'#fff')});
+ rr(20,398,500,30,4,'#fde68a','#a16207');for(let c=0;c<=50;c++){const x=520-c*10;line(x,398,x,c%10?(c%5?403:406):411,'#713f12');if(c%10===0&&c<50)text(c,x-7,424,'#713f12',11)}
+ line(L,394,520,394,'#fef08a',2);text(S.d+' cm',(L+520)/2-20,388,'#fef08a',15);text('🌿 Pondweed in NaHCO₃ solution',494,62,'#fff',14);
+ $('#out').innerHTML=`Bubbles counted: <b>${S.count}</b><br>Rate: <b>${photo(S.d,S.co2).toFixed(1)}</b> per min`},
+record(){const r=photo(S.d,S.co2)+(S.random?Math.random()*2-1:0);return[S.d,+(1000/S.d**2).toFixed(2),S.co2,+Math.max(0,r).toFixed(1)]},
+graph:{x:1,y:3,xl:'1/d² (×10⁻³)',yl:'Bubbles/min',note:'Keep CO₂ fixed for one graph. The line is meaningful only at low light (d of 25 cm or more); near the lamp the rate levels off.'},
+theory:'Aim: study how light intensity affects photosynthesis. 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂. Intensity ∝ 1/d². The rate rises with light or CO₂ until another factor becomes limiting. This is a simplified model.',
+traps:'Let the plant adjust before counting. Control temperature with a water bath. Bubble counting is approximate because bubble sizes differ.',
+quiz:[['Doubling lamp distance makes intensity',['half','one quarter','double'],1],['At very high light the rate levels off because',['another factor is limiting','light stops','oxygen runs out'],0],['The gas collected is mainly',['CO₂','hydrogen','oxygen'],2]]};
+
+/* workspace */
+function openLab(id){cur=SIM[id];cur.id=id;S=cur.init();$('#lab').style.setProperty('--acc',{Physics:'#4f46e5',Chemistry:'#0d9488',Biology:'#059669'}[experimentsData[id-1].subject]);rows=[];paused=false;tab=0;$('#home').hidden=true;$('#lab').hidden=false;$('#title').textContent=experimentsData[id-1].name;$('#panel').innerHTML='';cur.setup();ctl('<hr>');
+ btn('Record reading',()=>{const r=cur.record();if(r){S.warn=0;rows.push(r);show(tab)}});const p=btn('Pause',()=>{paused=!paused;p.textContent=paused?'Play':'Pause'});btn('Reset bench',()=>openLab(id));show(0)}
+const META={
+1:{aim:'Measure the diameter of a rod, sphere and coin.',app:'Vernier callipers (LC 0.1 mm), three objects',vars:'IV: object. DV: diameter. Controlled: same instrument and zero error.',f:'d = MSR + (VSD × LC) − zero error',leg:{d:'corrected diameter (mm)',MSR:'main scale reading (mm)',VSD:'coinciding vernier division',LC:'least count, 0.1 mm'},units:['','mm','division','mm','mm','mm'],badge:'Least count 0.1 mm'},
+29:{aim:'Find the molarity of the given HCl.',app:'Burette, conical flask, stand, white tile, indicator, 0.100 M NaOH',vars:'IV: volume of NaOH. DV: pH. Controlled: 25 mL acid, NaOH concentration.',f:'M<sub>a</sub>V<sub>a</sub> = M<sub>b</sub>V<sub>b</sub>',leg:{'M<sub>a</sub>':'acid molarity (mol/L)','V<sub>a</sub>':'acid volume, 25 mL','M<sub>b</sub>':'base molarity, 0.100 mol/L','V<sub>b</sub>':'titre (mL)'},units:['no.','mL',''],badge:'Burette least count 0.1 mL'},
+48:{aim:'Study how light intensity affects the rate of photosynthesis.',app:'Pondweed, NaHCO₃ solution, beaker, funnel, tube, lamp, metre scale',vars:'IV: lamp distance. DV: bubbles per minute. Controlled: CO₂ supply, temperature, same plant.',f:'6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ &nbsp;|&nbsp; I ∝ 1/d²',leg:{I:'light intensity (relative)',d:'lamp distance (cm)'},units:['cm','cm⁻²','%','per min'],badge:'Simplified model'}};
+Object.assign(META[1],{app:['Vernier callipers','Least count 0.1 mm','Metal rod','Sphere','Coin','Magnifier'],th:['10 vernier divisions span 9 mm.','Least count = 1 MSD − 1 VSD = 0.1 mm.','Zero error is subtracted with its sign.'],st:['Select “None” and check the zero error.','Choose an object.','Close the jaws gently on it.','Read the main scale just before the vernier zero.','Find the coinciding vernier division.','Record, then repeat for each object.']});
+Object.assign(META[29],{app:['Burette, 50 mL','Conical flask','25 mL HCl','0.100 M NaOH','Indicator','Stand and white tile'],th:['Acid and base react in a 1:1 mole ratio.','The indicator changes colour at the end point.','pH rises steeply near equivalence.'],st:['Choose the indicator.','Add NaOH 1 mL at a time while swirling.','Slow to single drops near the colour change.','Stop at the first lasting colour change.','Record the burette reading.','Calculate the molarity.']});
+Object.assign(META[48],{app:['Pondweed','NaHCO₃ solution','Beaker and funnel','Gas tube','Lamp','Metre scale'],th:['Light drives the release of oxygen.','Intensity is proportional to 1/d².','The scarcest factor limits the rate.'],st:['Set the NaHCO₃ concentration.','Place the lamp 50 cm away.','Allow the plant to adjust.','Count bubbles and record the rate.','Move the lamp closer and repeat.','Plot rate against 1/d².']});
+function jump(k){show(k);$('#lab').style.setProperty('--sh',$('#stage').parentNode.offsetHeight+'px');(k?$(`.sec[data-k="${k}"]`):$('#panel')).scrollIntoView({behavior:'smooth'})}
+const lb=(t,x,y,a,b)=>`<line x1="${x}" y1="${b>y?y+13:y-3}" x2="${a}" y2="${b}" stroke="#db2777"/><text x="${x}" y="${y+8}" font-size="12" text-anchor="middle" fill="currentColor">${t}</text>`;
+const svg=b=>`<svg viewBox="0 0 360 230" style="width:100%;max-width:520px;display:block;margin:auto" fill="none" stroke-linejoin="round">${b}</svg>`;
+Object.assign(META[1],{dia:svg('<path d="M30 70H340V95H95V170H70V95H30Z M125 95H170V110H150V170H125Z" fill="#94a3b833" stroke="#4f46e5" stroke-width="2"/><circle cx="110" cy="145" r="15" fill="#f59e0b66" stroke="#b45309"/><rect x="120" y="80" width="90" height="30" stroke="#0284c7" stroke-width="2"/>'+lb('Main scale',270,40,270,70)+lb('Vernier scale',190,150,175,110)+lb('Fixed jaw',40,200,75,160)+lb('Sliding jaw',160,200,135,165)+lb('Object',100,215,110,160)),
+ ex:[['Object','MSR mm','VSD','Zero error mm','Diameter mm'],['Rod',12,5,'+0.2','12.3'],['Sphere',17,8,'+0.2','17.6'],['Coin',25,0,'+0.2','24.8']],work:'Rod: d = 12 + (5 × 0.1) − 0.2 = 12.3 mm',con:'A vernier calliper measures length to 0.1 mm once the zero error is corrected.',tips:['Check the zero error before every set of readings.','Only one vernier line coincides best; look straight at it.','Trick question: a negative zero error is added back.','Do not press the jaws hard on a soft object.','Take readings across two perpendicular diameters and average.']});
+Object.assign(META[29],{dia:svg('<path d="M170 15H190V110L183 125H177L170 110Z" stroke="#0d9488" stroke-width="2"/><rect x="171" y="45" width="18" height="65" fill="#38bdf866"/><path d="M168 130H192M70 215H140M95 215V20M95 70H170" stroke="#64748b" stroke-width="3"/><path d="M168 140V165L130 215H230L192 165V140" stroke="#0d9488" stroke-width="2"/><path d="M148 192H212L228 213H132Z" fill="#ec489955"/>'+lb('Burette (NaOH)',270,35,190,50)+lb('Stopcock',260,110,192,130)+lb('Conical flask (HCl)',290,170,205,185)+lb('Stand',45,120,93,110)),
+ ex:[['Trial','Initial mL','Final mL','Titre mL'],['Rough','0.00','20.10','20.10'],['1','0.00','19.95','19.95'],['2','0.00','20.00','20.00']],work:'Mean of concordant titres = 19.98 mL. M(HCl) = 0.100 × 19.98 / 25 = 0.0799 mol/L',con:'The acid molarity follows from the end-point volume, using a 1:1 mole ratio.',tips:['Run a rough trial first to locate the end point.','Add single drops once the colour lingers.','Remove the air bubble in the nozzle before the initial reading.','Leave the rough trial out of the mean.','Trick: rinse the burette with NaOH, but the flask only with water.']});
+Object.assign(META[48],{dia:svg('<path d="M200 70V200H310V70M205 90H305" stroke="#059669" stroke-width="2"/><path d="M255 190V140M255 180l-22-10M255 170l22-10M255 160l-22-10M255 150l22-10" stroke="#16a34a" stroke-width="4"/><path d="M225 175L245 120V40H265V120L285 175" stroke="#64748b" stroke-width="2"/><circle cx="60" cy="140" r="18" fill="#fde047"/><path d="M60 158V200M40 200H80M80 140H195M188 134l8 6-8 6" stroke="#f59e0b" stroke-width="2"/>'+lb('Lamp',40,85,60,125)+lb('Distance d',135,120,135,140)+lb('Gas tube',320,30,265,55)+lb('Funnel',150,60,232,155)+lb('Pondweed',255,215,255,188)),
+ ex:[['d cm','1/d² (×10⁻³)','NaHCO₃ %','Bubbles/min'],[50,'0.40',0.2,'3.7'],[40,'0.63',0.2,'5.3'],[30,'1.11',0.2,'8.2'],[20,'2.50',0.2,'13.3']],work:'Low-light slope: k = (8.2 − 3.7) / (1.11 − 0.40) = 6.3',con:'Rate rises with light intensity at low light and levels off when another factor limits it.',tips:['Change only the distance in one set.','Wait a few minutes after moving the lamp.','Use a water bath so lamp heat does not change the temperature.','Trick: distance doubled means intensity one quarter, not half.','Count for a full minute and repeat three times.']});
+function result(){if(cur.res)return rows.length?cur.res():['<p>Record a reading to see the calculation.</p>',''];const no=t=>['<p>'+t+'</p>',''];if(!rows.length)return no('Record a reading to see the calculation.');
+ if(cur.id===1){const r=rows[rows.length-1];if(r[0].startsWith('None'))return no('Record an object to get its diameter.');return[`<p>Formula: d = MSR + (VSD × 0.1) − zero error</p><p>Substitution: d = ${r[1]} + (${r[2]} × 0.1) − (${r[4]})</p>`,`${r[0]} diameter = ${r[5].toFixed(1)} mm`]}
+ if(cur.id===29){const ph=S.ind==='ph',r=rows.find(r=>ph?r[2]>=8.2&&r[2]<=11:r[2]>=3.1&&r[2]<=7);if(!r)return no('Record the reading at the first colour change (approach it drop by drop).');return[`<p>Formula: M<sub>a</sub> = M<sub>b</sub>V<sub>b</sub> / V<sub>a</sub></p><p>Substitution: M<sub>a</sub> = 0.100 × ${r[1]} / 25</p>`,`M(HCl) = ${(.1*r[1]/25).toFixed(4)} mol/L`]}
+ const f=fit(rows.filter(r=>r[0]>=25&&r[2]===rows[rows.length-1][2]).map(r=>[r[1],r[3]]));if(!f)return no('Record at least two distances of 25 cm or more at one NaHCO₃ value.');return[`<p>Formula: k = Δrate / Δ(1/d²)</p><p>From the best-fit line: k = ${f[0].toFixed(2)}</p>`,f[0]>0?'Rate increases with light intensity (low-light region)':'No increase seen: check CO₂ and repeat']}
+function show(i){tab=i;const m=META[cur.id],e=experimentsData[cur.id-1],R=result();$('#lab').dataset.t=i;S.done=S.done||{};
+ $('#tabs').innerHTML=['Controls','Aim & Theory','Steps','Table','Graph','Viva'].map((x,k)=>`<button class="${k===i?'on':''}" onclick="jump(${k})">${x}</button>`).join('');
+ const sec=(k,h,b)=>`<div class="card sec" data-k="${k}"><h3>${h}</h3>${b}</div>`;
+ $('#tab').innerHTML=sec(1,'🧾 '+e.name,[...e.boards,...e.std].map(x=>`<span class="badge">${x}</span>`).join(''))+sec(1,'🎯 Aim',`<div class="sheet"><b>${m.aim}</b></div>`)+sec(1,'🧰 Apparatus & materials',`<div class="app">${m.app.map(x=>`<span>◆ ${x}</span>`).join('')}</div><p><b>Variables:</b> ${m.vars}</p>`)+sec(1,'📐 Theory & formula',`<ol class="num">${m.th.map(x=>`<li>${x}</li>`).join('')}</ol><div class="math">${m.f}</div><div class="kv"><b>Symbol</b><b>Meaning & unit</b>${Object.entries(m.leg).map(([k,v])=>`<b>${k}</b><span>${v}</span>`).join('')}</div>`)
+ +sec(1,'🖼️ Labelled diagram',m.dia)
+ +sec(2,'🪜 Procedure',`<ol class="num">${m.st.map((x,k)=>`<li class="${S.done[k]?'done':''}"><label><input type="checkbox" data-step="${k}" ${S.done[k]?'checked':''}> <span>${x}</span></label></li>`).join('')}</ol>`)
+ +sec(3,'📋 Observation table',`<span class="badge">${m.badge}</span><div class="tw"><table><tr>${cur.head.map((h,k)=>`<th>${h.replace(/ (mm|mL|cm)$/,'')}<small>${m.units[k]}</small></th>`).join('')}<th></th></tr>${rows.map((r,n)=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}<td><button data-del="${n}" aria-label="Delete row">✕</button></td></tr>`).join('')}</table></div><p><button class="on" id="rec">+ Record Reading</button> <button id="csv">Export CSV</button> <button id="clr">Reset Table</button></p>`)
+ +sec(3,'📝 Example readings (worked sample)',`<div class="tw"><table>${m.ex.map((r,n)=>`<tr>${r.map(v=>n?`<td>${v}</td>`:`<th>${v}</th>`).join('')}</tr>`).join('')}</table></div><p><b>${m.work}</b></p>`)
+ +sec(4,'📈 Graph','<label><input type="checkbox" id="bf" '+(S.nofit?'':'checked')+'> Line of best fit</label><div id="gbox"></div>')+sec(3,'🧮 Calculations & result',R[0]+(R[1]?`<div class="res">${R[1]}</div>`:''))
+ +sec(3,'✅ Conclusion',`<p>${m.con}</p>${R[1]?`<p><b>Your result:</b> ${R[1]}</p>`:''}`)+sec(5,'💡 Tips & tricks',`<ol class="num">${m.tips.map(x=>`<li>${x}</li>`).join('')}</ol>`)
+ +sec(5,'🎓 Viva & exam traps',`<details open><summary>Common mistakes</summary><p>${cur.traps}</p></details>`+cur.quiz.map(([q,o,a],k)=>`<details><summary>${k+1}. ${q}</summary><p>${o.map((x,j)=>`<button data-ok="${j===a}">${x}</button>`).join(' ')} <b></b></p></details>`).join(''));
+ const t=$('#tab');t.querySelectorAll('[data-step]').forEach(c=>c.onchange=()=>{S.done[c.dataset.step]=c.checked;c.closest('li').className=c.checked?'done':''});
+ t.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{rows.splice(+x.dataset.del,1);show(tab)});
+ t.querySelectorAll('[data-ok]').forEach(x=>x.onclick=()=>{const ok=x.dataset.ok==='true',o=x.parentNode.querySelector('b');o.textContent=ok?'✓ Correct':'✗ Try again';o.style.color=ok?'#16a34a':'#dc2626'});
+ $('#rec').onclick=()=>{const r=cur.record();if(r){S.warn=0;rows.push(r);show(tab)}};$('#clr').onclick=()=>{rows=[];show(tab)};
+ $('#csv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[cur.head,...rows].map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='readings.csv';a.click()};
+ $('#bf').onchange=ev=>{S.nofit=!ev.target.checked;show(tab)};graph($('#gbox'))}
+
+
+
+
+
+
+
+
+/* ---- Batch 2 ---- */
+const mk=(id,c,m)=>{SIM[id]=c;META[id]=m};
+const sel=(k,label,opts,fn)=>{ctl(`<p>${label} <select id="${k}">${opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select></p>`);$('#'+k).onchange=e=>{S[k]=+e.target.value;fn&&fn()}};
+const say=t=>$('#out').innerHTML=t, avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const res=(steps,ans)=>[steps.map(x=>`<p>${x}</p>`).join(''),ans], need=t=>[`<p>${t}</p>`,''];
+const bg=()=>{box(0,0,760,440,grad(0,0,0,440,'#eef2ff','#fef3c7'));box(0,405,760,35,grad(0,405,0,440,'#b45309','#78350f'))};
+const scr=(t,w,c)=>{const q=Math.round(t*100);return{msr:Math.floor(q/50)/2,csd:(q%50+50)%50,obs:q/100,corr:(q-Math.round(c*100))/100}};
+mk(2,{init:()=>({obj:1.24,gap:3,ze:0}),head:['Object','MSR mm','CSD','Observed mm','Zero error mm','Diameter mm'],
+setup(){sel('obj','Object',[[1.24,'Wire'],[.37,'Metal sheet'],[4.86,'Ball bearing'],[0,'None (check zero)']],()=>{S.gap=Math.max(S.gap,S.obj)});slider('gap','Spindle gap (mm)',0,8,.01,()=>S.gap=Math.max(S.gap,S.obj));slider('ze','Zero error (mm)',-.05,.05,.01);btn('Turn ratchet until click',()=>{S.gap=S.obj;$('#gap').value=S.gap;$('#v_gap').textContent=S.gap});ctl('<p id="out"></p>')},
+draw(){const r=scr(S.gap+S.ze,0,S.ze),x=190+S.gap*15,steel=grad(0,120,0,230,'#f8fafc','#94a3b8','#475569');bg();
+ g.strokeStyle='#4f46e5';g.lineWidth=34;g.beginPath();g.moveTo(170,175);g.quadraticCurveTo(170,330,300,330);g.quadraticCurveTo(410,330,410,190);g.stroke();
+ rr(140,155,50,40,4,steel,'#334155');rr(x,163,400-x,24,2,steel,'#334155');if(S.obj)oval(190+S.obj*7.5,175,S.obj*7.5,30,'#f59e0b');
+ rr(390,150,40+S.gap*15,50,4,steel,'#334155');rr(430+S.gap*15,135,110,80,8,steel,'#334155');
+ text('Magnifier: sleeve (mm) and thimble (50 divisions)',40,30,'#1e3a8a',15);rr(40,42,680,100,14,'#fff','#475569');line(60,92,400,92);
+ for(let k=0;k<=16;k++){const X=80+k*36;if(k*.5>r.obs+1e-9)break;line(X,92,X,k%2?108:70);if(k%2===0)text(k/2,X-4,64,'#0f172a',11)}
+ const e=Math.max(80,80+r.obs*72);rr(e,48,90,88,6,'#cbd5e1cc','#334155');for(let k=-4;k<=4;k++){const d=(r.csd+k+50)%50,y=92-k*10;line(e,y,e+(d%5?14:24),y);if(d%5===0)text(d,e+30,y+4,'#0f172a',11)}line(60,92,e,92,'#dc2626',2);
+ say(`Least count 0.01 mm. Pitch 0.5 mm.`)},
+record(){if(S.obj&&S.gap!==S.obj){say('Turn the ratchet onto the object first.');return null}const r=scr(S.gap+S.ze,0,S.ze);return[$('#obj').selectedOptions[0].text,r.msr,r.csd,r.obs,S.ze,r.corr]},
+res(){const r=rows[rows.length-1];return !r||!r[5]?need('Record an object.'):res(['d = MSR + CSD × 0.01 − zero error',`d = ${r[1]} + ${r[2]} × 0.01 − (${r[4]})`],`${r[0]}: ${r[5].toFixed(2)} mm`)},
+graph:{x:5,y:3,xl:'Diameter (mm)',yl:'Observed (mm)',note:'Intercept = zero error.'},theory:'Each full turn moves the spindle 0.5 mm. The thimble has 50 divisions.',traps:'Do not forget the half-millimetre mark on the sleeve. Use the ratchet, not the thimble, for the last turn.',
+quiz:[['Least count is',['0.01 mm','0.5 mm','0.1 mm'],0],['Pitch 0.5 mm, 50 divisions, CSD 20 adds',['0.2 mm','0.02 mm','2 mm'],0],['The ratchet prevents',['parallax','over-tightening','rusting'],1]]},
+{aim:'Measure the diameter of a wire, sheet and ball.',app:['Screw gauge','Least count 0.01 mm','Wire','Metal sheet','Ball bearing'],vars:'IV: object. DV: thickness. Controlled: same gauge.',f:'d = MSR + (CSD × LC) − zero error',leg:{MSR:'sleeve reading (mm)',CSD:'thimble division',LC:'pitch / divisions = 0.01 mm'},units:['','mm','division','mm','mm','mm'],badge:'Least count 0.01 mm',th:['Pitch is 0.5 mm.','LC = 0.5 / 50 = 0.01 mm.'],st:['Check the zero error.','Place the object.','Turn the ratchet until it clicks.','Read sleeve and thimble.','Record and repeat.'],
+dia:svg('<path d="M70 70V170Q70 195 110 195H170V70M70 100H95M110 100H170M170 85H250V115H170M250 75H310V125H250" stroke="#4f46e5" stroke-width="3"/>'+lb('Anvil',45,40,85,95)+lb('Spindle',140,40,135,98)+lb('Sleeve',215,40,210,85)+lb('Thimble',310,40,285,75)+lb('Frame',120,215,120,195)),
+ex:[['Object','MSR mm','CSD','Zero error','Diameter mm'],['Wire',1.0,26,'+0.02','1.24']],work:'d = 1.0 + 26 × 0.01 − 0.02 = 1.24 mm',con:'A screw gauge measures to 0.01 mm after zero correction.',tips:['Measure a wire at several places.','Avoid backlash: turn one way only.','Trick: negative zero error is added.']});
+
+/* pendulum and spring share timing */
+const osc=(id,o)=>mk(id,{init:()=>({v:o.v,random:false,a:0}),head:[o.label,'Time for 20 (s)','T (s)','T² (s²)'],
+setup(){slider('v',o.label,o.min,o.max,o.step);ctl('<p><label><input type="checkbox" id="rnd"> Stopwatch reaction error</label></p><p id="out"></p>');$('#rnd').onchange=e=>S.random=e.target.checked},
+tick(dt){S.a+=dt*2*Math.PI/o.T(S.v)},draw(){bg();o.draw();say(`Live period: <b>${o.T(S.v).toFixed(2)} s</b>`)},
+record(){const t=+(20*o.T(S.v)+(S.random?Math.random()*.4-.2:0)).toFixed(2);return[o.si(S.v),t,+(t/20).toFixed(3),+((t/20)**2).toFixed(3)]},
+res(){const f=fit(rows.map(r=>[r[0],r[3]]));return f?res(['T² against '+o.x+' is a straight line.',`slope = ${f[0].toFixed(3)}; ${o.form} = 4π² / slope`],`${o.form} = ${(4*Math.PI**2/f[0]).toFixed(2)} ${o.unit}`):need('Record two or more different values.')},
+graph:{x:0,y:3,xl:o.x,yl:'T² (s²)',note:`${o.form} = 4π² / slope.`},theory:o.theory,traps:o.traps,quiz:o.quiz},o.m);
+osc(3,{label:'Length (cm)',v:60,min:20,max:120,step:5,T:L=>2*Math.PI*Math.sqrt(L/980),si:L=>L/100,x:'L (m)',form:'g',unit:'m/s²',
+draw(){const th=.2*Math.cos(S.a),x=380+Math.sin(th)*S.v*3,y=30+Math.cos(th)*S.v*3;rr(300,15,160,15,4,'#475569');line(380,30,x,y,'#334155',2);dot(x,y,20,ball(x,y,20,'#fde68a','#b45309'));g.setLineDash([5,5]);line(380,30,380,400,'#94a3b8');g.setLineDash([]);text(S.v+' cm',395,200)},
+
+theory:'For small swings the period depends only on length and g.',traps:'Measure length to the centre of the bob. Keep the swing below about 10°. Count from the mean position.',quiz:[['T depends on',['mass','length','colour'],1],['Length × 4 makes T',['× 2','× 4','× 16'],0],['Slope of T² vs L is',['g','4π²/g','g/4π²'],1]],
+m:{aim:'Find g using a simple pendulum.',app:['Bob','String','Clamp','Metre scale','Stopwatch'],vars:'IV: length. DV: period. Controlled: small amplitude.',f:'T = 2π √(L / g)',leg:{T:'period (s)',L:'effective length (m)',g:'acceleration due to gravity (m/s²)'},units:['m','s','s','s²'],badge:'Stopwatch 0.01 s',th:['The motion is simple harmonic for small angles.','T² is proportional to L.'],st:['Set the length.','Give a small swing.','Time 20 oscillations.','Record for 5 lengths.','Plot T² against L.'],
+dia:svg('<path d="M130 30H230M180 30L220 165M180 30V190" stroke="#4f46e5" stroke-width="3"/><circle cx="222" cy="172" r="12" fill="#f59e0b"/>'+lb('Support',80,30,135,30)+lb('Length L',275,90,202,98)+lb('Bob',270,190,232,175)+lb('Mean position',100,190,178,170)),
+ex:[['L m','t₂₀ s','T s','T² s²'],['0.40','25.4','1.27','1.61'],['0.60','31.1','1.56','2.42'],['0.80','35.9','1.80','3.22']],work:'slope = (3.22 − 1.61) / 0.40 = 4.03, g = 4π² / 4.03 = 9.8 m/s²',con:'T² is proportional to L, giving g.',tips:['Time 20 swings, not 1.','Trick: a seconds pendulum has T = 2 s.','Heavier bobs do not change T.']}});
+osc(4,{label:'Mass (g)',v:200,min:50,max:500,step:50,T:m=>2*Math.PI*Math.sqrt(m/1000/25),si:m=>m/1000,x:'m (kg)',form:'k',unit:'N/m',
+draw(){const y=150+S.v*.3+35*Math.cos(S.a);rr(300,20,160,15,4,'#475569');g.strokeStyle='#4f46e5';g.lineWidth=4;g.beginPath();g.moveTo(380,35);for(let i=1;i<20;i++)g.lineTo(380+(i%2?28:-28),35+(y-35)*i/20);g.lineTo(380,y);g.stroke();rr(345,y,70,30+S.v*.08,6,grad(345,0,415,0,'#92400e','#fde68a','#b45309'));text(S.v+' g',362,y+22)},
+
+theory:'A loaded spring performs simple harmonic motion.',traps:'Ignoring the spring’s own mass shifts the intercept. Do not overstretch the spring.',quiz:[['Mass × 4 makes T',['× 2','× 4','half'],0],['Unit of k',['N/m','N m','m/N'],0],['A stiffer spring has',['longer T','shorter T','same T'],1]],
+m:{aim:'Find the spring constant by oscillation.',app:['Spring','Slotted masses','Stand','Stopwatch'],vars:'IV: mass. DV: period. Controlled: same spring.',f:'T = 2π √(m / k)',leg:{T:'period (s)',m:'mass (kg)',k:'spring constant (N/m)'},units:['kg','s','s','s²'],badge:'Stopwatch 0.01 s',th:['Restoring force F = −kx.','T² is proportional to m.'],st:['Hang a mass.','Pull gently and release.','Time 20 oscillations.','Change the mass and repeat.','Plot T² against m.'],
+dia:svg('<path d="M130 25H230M180 25v15l20 10-40 15 40 15-40 15 40 15-20 10v15" stroke="#4f46e5" stroke-width="3"/><rect x="160" y="135" width="40" height="35" fill="#f59e0b"/>'+lb('Support',80,30,135,25)+lb('Spring',270,80,202,80)+lb('Mass',270,160,202,152)),
+ex:[['m kg','t₂₀ s','T s','T² s²'],['0.10','7.95','0.397','0.158'],['0.20','11.24','0.562','0.316'],['0.40','15.90','0.795','0.632']],work:'slope = (0.632 − 0.158) / 0.30 = 1.58, k = 4π² / 1.58 = 25 N/m',con:'T² is proportional to m, giving k.',tips:['Use small oscillations.','Trick: T does not depend on g here.','Series springs give a smaller k.']}});
+
+mk(5,{init:()=>({w:2,d1:30,d2:20,u:[1.2,1.5,1.8][Math.floor(Math.random()*3)]}),head:['Known W₁ N','d₁ cm','d₂ cm','W₁d₁ N cm'],
+setup(){slider('w','Known weight W₁ (N)',.5,3,.5);slider('d1','Its distance d₁ (cm)',5,45,1);slider('d2','Unknown weight distance d₂ (cm)',5,48,.1);btn('New unknown',()=>openLab(5));ctl('<p id="out"></p>')},
+net(){return S.u*S.d2-S.w*S.d1},draw(){bg();const a=Math.max(-.18,Math.min(.18,this.net()/150));poly('#64748b',380,230,345,405,415,405);g.save();g.translate(380,225);g.rotate(a);rr(-350,-10,700,20,3,'#fde68a','#92400e');for(let c=-50;c<=50;c+=5){line(c*7,-10,c*7,c%10?-3:2);if(c%10===0)text(50+c,c*7-7,8,'#713f12',10)}[[-S.d1,S.w+' N','#4f46e5'],[S.d2,'? N','#db2777']].forEach(([d,l,c])=>{line(d*7,10,d*7,80);rr(d*7-25,80,50,45,6,c);text(l,d*7-14,108,'#fff')});g.restore();say(Math.abs(this.net())<=.15?'<b>Balanced ✓</b>':this.net()>0?'Right side is heavier.':'Left side is heavier.')},
+record(){if(Math.abs(this.net())>.15){say('Balance the rule first.');return null}return[S.w,S.d1,S.d2,S.w*S.d1]},
+res(){return rows.length?res(['W₂ = W₁d₁ / d₂ for each balance',...rows.map(r=>`${r[3]} / ${r[2]}`)],`Unknown weight = ${avg(rows.map(r=>r[3]/r[2])).toFixed(2)} N`):need('Balance the rule and record.')},
+graph:{x:2,y:3,xl:'d₂ (cm)',yl:'W₁d₁ (N cm)',note:'Slope = unknown weight.'},theory:'A balanced body has equal clockwise and anticlockwise moments about the pivot.',traps:'Measure distances from the pivot, not from the zero end.',quiz:[['Unit of moment',['N m','N/m','kg'],0],['2 N at 30 cm balances at 40 cm a weight of',['1.5 N','2.7 N','60 N'],0],['Moment uses the',['perpendicular distance','any distance','mass only'],0]]},
+{aim:'Find an unknown weight using the principle of moments.',app:['Metre rule','Knife edge','Known weights','Unknown object','Thread'],vars:'IV: W₁, d₁. DV: d₂. Controlled: pivot at 50 cm.',f:'W₁ × d₁ = W₂ × d₂',leg:{W:'weight (N)',d:'distance from pivot (cm)'},units:['N','cm','cm','N cm'],badge:'Scale 0.1 cm',th:['Moment = force × perpendicular distance.','In equilibrium the moments are equal.'],st:['Pivot the rule at its centre.','Hang the known weight.','Slide the unknown until level.','Record and repeat.'],
+dia:svg('<path d="M40 90H320M180 93L160 170H200Z M90 90V140M260 90V140" stroke="#4f46e5" stroke-width="3"/>'+lb('W₁',90,155,90,140)+lb('W₂',260,155,260,140)+lb('Pivot',180,200,180,170)+lb('d₁',135,45,135,90)+lb('d₂',220,45,220,90)),
+ex:[['W₁ N','d₁ cm','d₂ cm','W₂ N'],['2.0','30','40.0','1.50'],['1.0','30','20.0','1.50']],work:'W₂ = 2.0 × 30 / 40 = 1.50 N',con:'At balance the two moments are equal.',tips:['Level the empty rule first.','Trick: a force through the pivot has no moment.','Repeat with different W₁.']});
+
+const MAT=[['Aluminium',2.7,0xcbd5e1],['Iron',7.87,0x64748b],['Brass',8.5,0xd4a44c]];
+const dn=()=>{const W=MAT[S.m][1]*S.vol*.0098,U=S.sub*S.vol*.000098;return{W,U,A:W-U}};
+mk(6,{init:()=>({m:0,vol:100,sub:0}),head:['Object','Submerged cm³','Weight in air N','Apparent N','Upthrust N'],
+setup(){sel('m','Object',MAT.map((x,i)=>[i,x[0]]));slider('vol','Volume (cm³)',50,150,10);slider('sub','Immersed (%)',0,100,10);ctl('<p id="out"></p>')},
+draw(){bg();const d=dn(),y=110+S.sub*1.7,h=S.vol*.6;rr(250,200,260,205,8,'#bae6fd55','#0369a1');box(253,240,254,162,'#38bdf877');rr(350,10,60,70,8,'#475569');rr(355,30,50,28,4,'#bbf7d0');text(d.A.toFixed(2),362,49);line(380,80,380,y,'#334155',2);rr(345,y,70,h,6,'#'+MAT[S.m][2].toString(16),'#334155');text('Spring balance (N)',420,45);say(`Balance: <b>${d.A.toFixed(2)} N</b><br>Upthrust: ${d.U.toFixed(2)} N`)},
+record(){const d=dn();return[MAT[S.m][0],S.sub*S.vol/100,+d.W.toFixed(2),+d.A.toFixed(2),+d.U.toFixed(2)]},
+res(){const r=[...rows].reverse().find(r=>r[4]>0&&r[2]>0&&Math.abs(r[2]/r[4]-(MAT.find(x=>x[0]===r[0])[1]))<.15);return r?res(['R.D. = weight in air / upthrust (fully immersed)',`R.D. = ${r[2]} / ${r[4]}`],`Relative density of ${r[0]} = ${(r[2]/r[4]).toFixed(2)}`):need('Record with the object 100% immersed.')},
+graph:{x:1,y:4,xl:'Submerged volume (cm³)',yl:'Upthrust (N)',note:'Slope = ρ(water) × g ≈ 0.0098 N/cm³.'},theory:'A body in a fluid loses weight equal to the weight of fluid it displaces.',traps:'Use the fully immersed reading for density. The object must not touch the beaker.',quiz:[['Upthrust equals weight of',['the body','fluid displaced','the beaker'],1],['A floating body has upthrust',['= its weight','zero','double'],0],['Relative density has',['no unit','kg/m³','N'],0]]},
+{aim:'Verify Archimedes’ principle and find density.',app:['Spring balance','Beaker of water','Metal blocks','Thread'],vars:'IV: immersed volume. DV: upthrust. Controlled: water.',f:'U = ρ V g &nbsp;|&nbsp; R.D. = W / (W − W′)',leg:{U:'upthrust (N)',ρ:'water density, 1000 kg/m³',V:'immersed volume (m³)',W:'weight in air (N)','W′':'apparent weight (N)'},units:['','cm³','N','N','N'],badge:'g = 9.8 m/s²',th:['Upthrust grows with immersed volume.','It does not depend on the object’s material.'],st:['Weigh the object in air.','Immerse it step by step.','Record each reading.','Immerse fully.','Calculate relative density.'],
+dia:svg('<path d="M165 15H195V55H165Z M180 55V120M110 90V190H250V90M112 115H248" stroke="#4f46e5" stroke-width="3"/><rect x="165" y="120" width="30" height="35" fill="#94a3b8"/>'+lb('Balance',280,30,195,30)+lb('Object',290,135,196,138)+lb('Water',60,135,130,145)+lb('Beaker',290,195,250,170)),
+ex:[['Object','V cm³','W N','W′ N','U N'],['Aluminium',100,'2.65','1.67','0.98']],work:'R.D. = 2.65 / (2.65 − 1.67) = 2.70',con:'Upthrust equals the weight of water displaced.',tips:['Wait until water is still.','Trick: depth does not change upthrust once fully immersed.','1 cm³ of water weighs 0.0098 N.']});
+
+/* ---- Batch 3 ---- */
+const rad=a=>a*Math.PI/180,pick=(k,d)=>rows.length?k(rows):need(d);
+mk(7,{init:()=>({u:20,th:45,t:99}),head:['u m/s','Angle °','u² sin2θ','Range m','Max height m','Flight time s'],
+setup(){slider('u','Speed (m/s)',5,30,1,()=>S.t=99);slider('th','Angle (°)',10,80,5,()=>S.t=99);btn('🚀 Launch',()=>S.t=0);ctl('<p id="out"></p>')},
+p(){const a=rad(S.th);return{T:2*S.u*Math.sin(a)/9.8,R:S.u**2*Math.sin(2*a)/9.8,H:(S.u*Math.sin(a))**2/19.6}},
+tick(dt){S.t+=dt},at(t){const a=rad(S.th);return[S.u*Math.cos(a)*t,S.u*Math.sin(a)*t-4.9*t*t]},
+draw(){const q=this.p(),X=x=>50+x*7,Y=y=>390-y*7;bg();for(let m=0;m<=90;m+=10){line(X(m),405,X(m),415,'#fff');text(m+' m',X(m)-10,430,'#fff',11)}g.setLineDash([6,6]);let a=this.at(0);for(let i=1;i<=40;i++){const b=this.at(q.T*i/40);line(X(a[0]),Y(a[1]),X(b[0]),Y(b[1]),'#4f46e5',2);a=b}g.setLineDash([]);const b=this.at(Math.min(S.t,q.T));dot(X(b[0]),Y(b[1]),9,ball(X(b[0]),Y(b[1]),9,'#fecaca','#b91c1c'));g.save();g.translate(50,390);g.rotate(-rad(S.th));rr(-10,-9,52,18,8,'#475569');g.restore();say(`Range <b>${q.R.toFixed(2)} m</b>, height ${q.H.toFixed(2)} m, time ${q.T.toFixed(2)} s`)},
+record(){const q=this.p();return[S.u,S.th,+(S.u**2*Math.sin(rad(2*S.th))).toFixed(1),+q.R.toFixed(2),+q.H.toFixed(2),+q.T.toFixed(2)]},
+res(){return pick(r=>{const f=fit(r.map(x=>[x[2],x[3]]));return f?res(['R = u² sin2θ / g',`slope = 1/g = ${f[0].toFixed(4)}`],`g = ${(1/f[0]).toFixed(2)} m/s²`):need('Record two different values of u² sin2θ.')},'')},
+graph:{x:2,y:3,xl:'u² sin2θ (m²/s²)',yl:'Range (m)',note:'Slope = 1/g.'},theory:'Horizontal velocity is constant; vertical motion has acceleration g. Air resistance is ignored.',traps:'At the top, only the vertical velocity is zero.',quiz:[['Maximum range is at',['30°','45°','90°'],1],['30° and 60° give',['same range','same height','same time'],0],['At the highest point, acceleration is',['zero','g downward','g upward'],1]]},
+{aim:'Study range, height and time of flight.',app:['Launcher','Ball','Protractor','Measuring tape','Stopwatch'],vars:'IV: speed, angle. DV: range. Controlled: launch height.',f:'R = u² sin2θ / g &nbsp;|&nbsp; H = u² sin²θ / 2g &nbsp;|&nbsp; T = 2u sinθ / g',leg:{u:'launch speed (m/s)',θ:'angle with horizontal (°)',g:'9.8 m/s²'},units:['m/s','°','m²/s²','m','m','s'],badge:'g = 9.8 m/s²',th:['The path is a parabola.','Complementary angles give equal ranges.'],st:['Set speed and angle.','Launch.','Record the range.','Change one variable.','Plot R against u² sin2θ.'],
+dia:svg('<path d="M30 180H330M40 180Q180 -20 320 180" stroke="#4f46e5" stroke-width="3"/><path d="M40 180L80 123M180 80V180" stroke="#f59e0b" stroke-width="2"/>'+lb('u at θ',60,70,75,128)+lb('Height H',260,70,182,120)+lb('Range R',180,205,180,182)),
+ex:[['u m/s','Angle °','Range m'],[20,30,'35.35'],[20,45,'40.82'],[20,60,'35.35']],work:'R = 400 × sin 90° / 9.8 = 40.82 m',con:'Range is greatest at 45° and proportional to u².',tips:['Trick: doubling u makes R four times.','Horizontal and vertical motions are independent.','At 45°, R = 4H.']});
+
+const SUR=[['Wood',.4,'#b45309'],['Glass',.25,'#38bdf8'],['Rubber',.6,'#334155']],slide=()=>Math.tan(rad(S.th))>=SUR[S.s][1];
+mk(8,{init:()=>({s:0,th:10,d:0}),head:['Surface','Angle °','Base cm','Height cm','μ = tanθ'],
+setup(){sel('s','Surface',SUR.map((x,i)=>[i,x[0]]),()=>S.d=0);slider('th','Plane angle (°)',0,45,.5,()=>S.d=0);ctl('<p id="out"></p>')},
+tick(dt){if(slide())S.d=(S.d+dt*.35)%1},
+draw(){const a=rad(S.th),L=520;bg();poly('#c7d2fe',100,390,100+L*Math.cos(a),390,100+L*Math.cos(a),390-L*Math.sin(a));line(100,390,100+L*Math.cos(a),390-L*Math.sin(a),SUR[S.s][2],7);g.save();g.translate(100,390);g.rotate(-a);rr(L*.8*(1-S.d),-48,75,42,6,grad(0,-48,0,-6,'#fde68a','#b45309'),'#78350f');g.restore();text(S.th+'°',170,382,'#1e3a8a',18);say(slide()?'<b>Sliding</b>':'At rest')},
+record(){const a=rad(S.th);if(!slide()||Math.tan(rad(S.th-.5))>=SUR[S.s][1]){say('Raise slowly and record the first angle at which the block slides.');return null}return[SUR[S.s][0],S.th,+(100*Math.cos(a)).toFixed(1),+(100*Math.sin(a)).toFixed(1),+Math.tan(a).toFixed(3)]},
+res(){return pick(r=>{const x=r[r.length-1];return res(['μ = tan θ (angle of repose)',`μ = tan ${x[1]}°`],`${x[0]}: μ = ${x[4]}`)},'')},
+graph:{x:2,y:3,xl:'Base (cm)',yl:'Height (cm)',note:'Slope = μ. Use one surface per graph.',nofit:true},theory:'The block starts to slide when mg sinθ exceeds the limiting friction μ mg cosθ.',traps:'The angle of repose does not depend on mass.',quiz:[['μ equals',['sin θ','tan θ','cos θ'],1],['Doubling mass changes the angle',['not at all','twice','half'],0],['μ has',['no unit','N','kg'],0]]},
+{aim:'Find the coefficient of friction from the angle of repose.',app:['Inclined plane','Wooden block','Surface sheets','Protractor'],vars:'IV: angle. DV: motion of block. Controlled: same block.',f:'μ = tan θ',leg:{μ:'coefficient of static friction',θ:'angle of repose (°)'},units:['','°','cm','cm',''],badge:'Protractor 0.5°',th:['Forces along the plane balance until sliding starts.','At that angle, μ = tan θ.'],st:['Choose a surface.','Start at a small angle.','Raise in 0.5° steps.','Record when sliding begins.','Repeat for other surfaces.'],
+dia:svg('<path d="M40 180H320V50Z" stroke="#4f46e5" stroke-width="3"/><rect x="155" y="88" width="45" height="28" transform="rotate(-25 177 102)" fill="#f59e0b"/>'+lb('Block',120,50,170,95)+lb('θ',120,200,85,175)+lb('Plane',240,200,230,112)),
+ex:[['Surface','Angle °','μ'],['Wood','22.0','0.404'],['Glass','14.5','0.259'],['Rubber','31.0','0.601']],work:'μ = tan 22.0° = 0.404',con:'Friction depends on the surfaces, not on the block’s mass.',tips:['Tap gently to avoid jerks.','Trick: static μ exceeds kinetic μ.','Keep surfaces clean.']});
+
+const WIRE=[['Steel',2e11],['Copper',1.1e11],['Brass',9e10]],AR=Math.PI*.00025**2,ext=()=>S.M*9.8*2/(AR*WIRE[S.w][1])*1000;
+mk(9,{init:()=>({w:0,M:1}),head:['Wire','Load kg','Extension mm','Y ×10¹¹ Pa'],
+setup(){sel('w','Wire',WIRE.map((x,i)=>[i,x[0]]));slider('M','Load (kg)',.5,5,.5);ctl('<p>L = 2.00 m, diameter 0.50 mm</p><p id="out"></p>')},
+draw(){const e=ext();bg();rr(230,15,300,18,4,'#475569');line(300,33,300,280,'#64748b',2);line(460,33,460,280+e*8,'#4f46e5',3);rr(285,280,190,26,6,'#cbd5e1','#475569');oval(380,292,45,9,'#bbf7d0');dot(380+Math.min(30,e*5),292,6,'#16a34a');rr(280,306,40,40,4,'#64748b');rr(435,306+e*8,50,20+S.M*14,6,'#b45309');text(S.M+' kg',500,345);text('Reference wire',180,160);text('Test wire',475,160);say(`Micrometer: <b>${e.toFixed(2)} mm</b>`)},
+record(){const e=+ext().toFixed(2);return[WIRE[S.w][0],S.M,e,+(S.M*9.8*2/(AR*e/1000)/1e11).toFixed(2)]},
+res(){return pick(r=>{const x=r[r.length-1];return res(['Y = MgL / (πr² e)',`Y = ${x[1]} × 9.8 × 2 / (1.96×10⁻⁷ × ${x[2]}×10⁻³)`],`Y (${x[0]}) = ${x[3]} × 10¹¹ Pa`)},'')},
+graph:{x:1,y:2,xl:'Load (kg)',yl:'Extension (mm)',note:'Straight line obeys Hooke’s law. Use one wire per graph.'},theory:'Within the elastic limit, stress is proportional to strain.',traps:'Use the radius, not the diameter, in πr².',quiz:[['Unit of Y',['Pa','N','m'],0],['A thicker wire of the same material has Y',['larger','unchanged','smaller'],1],['The reference wire cancels',['thermal expansion','gravity','friction'],0]]},
+{aim:'Find Young’s modulus by Searle’s method.',app:['Two wires','Searle’s frame','Spirit level','Micrometer','Slotted weights'],vars:'IV: load. DV: extension. Controlled: length, radius.',f:'Y = (F/A) / (e/L) = MgL / (πr² e)',leg:{Y:'Young’s modulus (Pa)',e:'extension (m)',r:'wire radius (m)',L:'length (m)'},units:['','kg','mm','Pa'],badge:'Micrometer 0.01 mm',th:['Stress = force / area.','Strain = extension / length.'],st:['Level the frame.','Add a load.','Re-level with the micrometer.','Record the extension.','Plot extension against load.'],
+dia:svg('<path d="M90 25H270M140 25V140M220 25V140M120 140H240V160H120Z M220 160V180" stroke="#4f46e5" stroke-width="3"/><rect x="205" y="180" width="30" height="25" fill="#b45309"/>'+lb('Reference wire',60,80,138,80)+lb('Test wire',300,80,222,80)+lb('Level',60,180,150,155)+lb('Load',300,190,237,192)),
+ex:[['M kg','e mm'],[1,'0.50'],[2,'1.00'],[3,'1.50']],work:'Y = 1 × 9.8 × 2 / (1.96×10⁻⁷ × 0.50×10⁻³) = 2.0 × 10¹¹ Pa',con:'Extension is proportional to load; steel is stiffest.',tips:['Load and unload, then average.','Stay within the elastic limit.','Trick: Y depends only on material.']});
+
+const LQ=[['Water',.072,1000,0x38bdf8],['Alcohol',.022,790,0xf472b6]],hc=()=>2*LQ[S.l][1]/(S.r/1000*LQ[S.l][2]*9.8)*100;
+mk(10,{init:()=>({l:0,r:.5}),head:['Liquid','Radius mm','1/r (mm⁻¹)','Rise h cm','T N/m'],
+setup(){sel('l','Liquid',LQ.map((x,i)=>[i,x[0]]));slider('r','Capillary radius (mm)',.2,1,.05);ctl('<p id="out"></p>')},
+draw(){const h=hc(),c='#'+LQ[S.l][3].toString(16).padStart(6,'0'),w=8+S.r*30,y=320-h*30;bg();rr(220,300,320,105,10,'#e0f2fe66','#0369a1');box(223,320,314,82,c+'99');box(380-w/2,y,w,370-y,c);oval(380,y,w/2,5,'#fff');g.strokeStyle='#475569';g.lineWidth=2;g.strokeRect(380-w/2,25,w,345);for(let k=0;k<=9;k++){line(430,320-k*30,445,320-k*30);text(k+' cm',450,325-k*30)}say(`Rise h: <b>${h.toFixed(2)} cm</b>`)},
+record(){const h=+hc().toFixed(2);return[LQ[S.l][0],S.r,+(1/S.r).toFixed(2),h,+(h/100*S.r/1000*LQ[S.l][2]*9.8/2).toFixed(4)]},
+res(){return pick(r=>{const x=r[r.length-1];return res(['T = h r ρ g / 2 (contact angle ≈ 0°)',`h = ${x[3]} cm, r = ${x[1]} mm`],`T (${x[0]}) = ${x[4]} N/m`)},'')},
+graph:{x:2,y:3,xl:'1/r (mm⁻¹)',yl:'h (cm)',note:'Straight line: h ∝ 1/r. Use one liquid per graph.'},theory:'Surface tension pulls the liquid up a narrow tube until its weight balances the pull.',traps:'Measure h from the outer liquid level to the bottom of the meniscus.',quiz:[['A narrower tube gives',['more rise','less rise','no change'],0],['Mercury in glass',['rises','is depressed','stays level'],1],['Unit of T',['N/m','N m','Pa'],0]]},
+{aim:'Find surface tension by capillary rise.',app:['Capillary tubes','Beaker','Travelling microscope','Stand'],vars:'IV: radius. DV: rise. Controlled: liquid, temperature.',f:'T = h r ρ g / (2 cos θ)',leg:{T:'surface tension (N/m)',h:'capillary rise (m)',r:'tube radius (m)',ρ:'density (kg/m³)'},units:['','mm','mm⁻¹','cm','N/m'],badge:'Microscope 0.001 cm',th:['Water wets glass, so it rises.','Rise is inversely proportional to radius.'],st:['Clean the tube.','Dip it vertically.','Read the meniscus.','Change the radius.','Plot h against 1/r.'],
+dia:svg('<path d="M90 140V200H270V140M170 20V180M190 20V180M90 160H170M190 160H270" stroke="#4f46e5" stroke-width="3"/><rect x="172" y="70" width="16" height="110" fill="#38bdf8"/>'+lb('Capillary',270,35,192,45)+lb('Meniscus',80,60,172,72)+lb('h',230,110,190,115)+lb('Beaker',310,185,270,180)),
+ex:[['r mm','h cm'],['0.25','5.88'],['0.50','2.94'],['1.00','1.47']],work:'T = 0.0294 × 0.0005 × 1000 × 9.8 / 2 = 0.072 N/m',con:'Capillary rise is inversely proportional to radius.',tips:['Grease changes the contact angle.','Trick: in a short tube liquid does not overflow.','Surface tension falls as temperature rises.']});
+
+const OIL=[['Glycerine',1.41,1260,0xfde68a],['Castor oil',.99,960,0xfbbf24]],vt=()=>2*(S.r/1000)**2*(7800-OIL[S.l][2])*9.8/(9*OIL[S.l][1])*100;
+mk(11,{init:()=>({l:0,r:2,y:0}),head:['Radius mm','r² (mm²)','Time for 20 cm (s)','v (cm/s)','η (Pa s)'],
+setup(){sel('l','Liquid',OIL.map((x,i)=>[i,x[0]]),()=>S.y=0);slider('r','Ball radius (mm)',1,3,.5,()=>S.y=0);btn('Drop ball',()=>S.y=0);ctl('<p>Steel ball, 7800 kg/m³</p><p id="out"></p>')},
+tick(dt){S.y=Math.min(25,S.y+vt()*dt)},
+draw(){bg();rr(320,20,120,385,14,'#'+OIL[S.l][3].toString(16)+'99','#92400e');[[80,'Start'],[320,'20 cm']].forEach(([y,t])=>{line(310,y,450,y,'#dc2626',2);text(t,460,y+5)});const y=40+S.y*14;dot(380,Math.min(392,y),4+S.r*4,ball(380,Math.min(392,y),4+S.r*4,'#f8fafc','#475569'));say(`Terminal speed reached quickly. Timer for 20 cm: <b>${(20/vt()).toFixed(2)} s</b>`)},
+record(){const t=+(20/vt()).toFixed(2),v=20/t;return[S.r,S.r*S.r,t,+v.toFixed(2),+(2*(S.r/1000)**2*(7800-OIL[S.l][2])*9.8/(9*v/100)).toFixed(2)]},
+res(){return pick(r=>{const x=r[r.length-1];return res(['η = 2r²(ρ − σ)g / 9v',`r = ${x[0]} mm, v = ${x[3]} cm/s`],`η = ${x[4]} Pa s`)},'')},
+graph:{x:1,y:3,xl:'r² (mm²)',yl:'v (cm/s)',note:'v ∝ r². Keep one liquid per graph.'},theory:'At terminal velocity, weight equals upthrust plus viscous drag 6πηrv.',traps:'Start timing only after the ball has reached terminal velocity.',quiz:[['Doubling r makes v',['2 times','4 times','8 times'],1],['Stokes’ drag is',['6πηrv','πr²v','ηv/r'],0],['Warming glycerine makes η',['rise','fall','stay'],1]]},
+{aim:'Find viscosity using Stokes’ law.',app:['Tall cylinder','Glycerine','Steel balls','Stopwatch','Screw gauge'],vars:'IV: radius. DV: terminal speed. Controlled: liquid, temperature.',f:'v = 2r²(ρ − σ)g / 9η',leg:{v:'terminal speed (m/s)',r:'ball radius (m)',ρ:'ball density (kg/m³)',σ:'liquid density (kg/m³)',η:'viscosity (Pa s)'},units:['mm','mm²','s','cm/s','Pa s'],badge:'Stopwatch 0.01 s',th:['Drag grows with speed until forces balance.','Terminal speed is proportional to r².'],st:['Measure the radius.','Drop the ball centrally.','Time between the marks.','Repeat with other radii.','Plot v against r².'],
+dia:svg('<path d="M150 20V205H210V20M140 60H220M140 170H220" stroke="#4f46e5" stroke-width="3"/><circle cx="180" cy="110" r="10" fill="#64748b"/>'+lb('Start mark',70,45,148,60)+lb('Ball',270,100,192,110)+lb('End mark',270,185,220,170)+lb('Liquid',80,140,155,135)),
+ex:[['r mm','t s','v cm/s'],[1,'19.80','1.01'],[2,'4.95','4.04'],[3,'2.20','9.09']],work:'η = 2 × (0.002)² × 6540 × 9.8 / (9 × 0.0404) = 1.41 Pa s',con:'Terminal speed grows with r², giving η.',tips:['Keep the ball away from the walls.','Wet the ball first to avoid bubbles.','Trick: a rising air bubble also obeys Stokes’ law.']});
+
+/* ---- Batch 4 ---- */
+const lastRow=()=>rows[rows.length-1];
+mk(12,{init:()=>({k:.05,t:0,run:true}),head:['t (min)','T °C','T − Tₛ','ln(T − Tₛ)'],T(){return 25+55*Math.exp(-S.k*S.t)},
+setup(){sel('k','Cooling',[[.05,'Still air'],[.12,'With fan']],()=>S.t=0);btn('Start / stop clock',()=>S.run=!S.run);ctl('<p>Surroundings 25 °C. 1 second = 1 minute.</p><p id="out"></p>')},
+tick(dt){if(S.run)S.t=Math.min(60,S.t+dt)},draw(){const T=this.T();bg();rr(280,200,200,200,14,'#b4530933','#78350f');box(290,240,180,150,'#f97316aa');rr(372,60,16,300,8,'#fff','#475569');box(376,350-(T-20)*4,8,(T-20)*4,'#dc2626');for(let v=20;v<=80;v+=10){line(390,350-(v-20)*4,400,350-(v-20)*4);text(v+'°',404,355-(v-20)*4)}g.strokeStyle='#ffffff';g.lineWidth=3;for(let i=0;i<3;i++){g.beginPath();for(let y=200;y>130;y-=5)g.lineTo(310+i*65+Math.sin(y/9+T+S.t*6)*6,y);g.stroke()}say(`Time <b>${S.t.toFixed(1)} min</b>, temperature <b>${T.toFixed(1)} °C</b>`)},
+record(){const T=+this.T().toFixed(1);return[+S.t.toFixed(1),T,+(T-25).toFixed(1),+Math.log(T-25).toFixed(3)]},
+res(){const f=fit(rows.map(r=>[r[0],r[3]]));return f?res(['ln(T − Tₛ) = ln(T₀ − Tₛ) − kt',`slope = ${f[0].toFixed(3)}`],`k = ${(-f[0]).toFixed(3)} per min`):need('Record at two different times.')},
+graph:{x:0,y:3,xl:'t (min)',yl:'ln(T − Tₛ)',note:'Slope = −k. Keep one cooling condition.'},theory:'The rate of cooling is proportional to the excess temperature over the surroundings.',traps:'The law holds for small temperature differences; in school work it is an approximation.',quiz:[['The graph of ln(T−Tₛ) vs t is',['a curve','a straight line','a circle'],1],['A fan makes k',['larger','smaller','zero'],0],['Cooling is fastest',['at the start','at the end','never'],0]]},
+{aim:'Verify Newton’s law of cooling.',app:['Calorimeter','Hot water','Thermometer','Stopwatch'],vars:'IV: time. DV: temperature. Controlled: surroundings, water volume.',f:'T = Tₛ + (T₀ − Tₛ) e<sup>−kt</sup>',leg:{T:'temperature (°C)',Tₛ:'surroundings (°C)',k:'cooling constant (per min)',t:'time (min)'},units:['min','°C','°C',''],badge:'Thermometer 0.1 °C',th:['Hotter bodies cool faster.','The fall is exponential.'],st:['Note room temperature.','Start the clock.','Record every few minutes.','Plot ln(T − Tₛ) against t.','Find k from the slope.'],
+dia:svg('<path d="M120 90V200H240V90M180 20V170" stroke="#4f46e5" stroke-width="3"/><rect x="122" y="115" width="116" height="83" fill="#f9731666"/>'+lb('Thermometer',280,40,183,40)+lb('Hot water',290,150,230,150)+lb('Calorimeter',60,190,120,180)),
+ex:[['t min','T °C','ln(T−Tₛ)'],[0,'80.0','4.007'],[5,'67.8','3.757'],[10,'58.4','3.507']],work:'slope = (3.507 − 4.007) / 10, k = 0.050 per min',con:'Cooling rate is proportional to excess temperature.',tips:['Stir gently before reading.','Trick: the curve never goes below room temperature.','Use the same volume to compare.']});
+
+const MET=[['Aluminium',900,0xcbd5e1],['Copper',390,0xb45309],['Lead',130,0x64748b]];
+const tf=()=>{const a=S.ms/1000*MET[S.m][1],b=S.mw/1000*4200;return(a*100+b*25)/(a+b)};
+mk(13,{init:()=>({m:0,ms:100,mw:200,t:-1}),head:['Metal','mₛ ΔTₛ (kg K)','Water gain (J)','Final T °C','c (J/kg K)'],
+setup(){const r=()=>S.t=-1;sel('m','Metal at 100 °C',MET.map((x,i)=>[i,x[0]]),r);slider('ms','Metal mass (g)',50,300,10,r);slider('mw','Water mass (g)',100,300,10,r);btn('Drop metal in water',()=>S.t=0);ctl('<p id="out"></p>')},
+tick(dt){if(S.t>=0)S.t+=dt},temp(){return S.t<0?25:25+(tf()-25)*Math.min(1,S.t/3)},
+draw(){const T=this.temp(),y=S.t<0?60:Math.min(330,60+S.t*400);bg();rr(250,180,260,220,20,'#64748b33','#334155');rr(270,200,220,190,10,'#e0f2fe','#0369a1');box(273,390-S.mw*.5,214,S.mw*.5-3,'#38bdf888');rr(350,y,60,35+S.ms*.1,6,'#'+MET[S.m][2].toString(16),'#0f172a');rr(530,60,150,55,8,'#0f172a');text(T.toFixed(1)+' °C',560,96,'#4ade80',24);line(450,330,540,115,'#475569',2);say(S.t<0?'Water at 25.0 °C.':S.t<3?'Stirring…':'<b>Steady. Record now.</b>')},
+record(){if(S.t<3){say('Drop the metal and wait until steady.');return null}const T=+tf().toFixed(1),x=S.ms/1000*(100-T),q=S.mw/1000*4200*(T-25);return[MET[S.m][0],+x.toFixed(2),Math.round(q),T,Math.round(q/x)]},
+res(){const r=lastRow();return res(['Heat lost by metal = heat gained by water',`c = ${r[2]} / ${r[1]}`],`c (${r[0]}) = ${r[4]} J/kg K`)},
+graph:{x:1,y:2,xl:'mₛ ΔTₛ (kg K)',yl:'Heat gained (J)',note:'Slope = c. Use one metal per graph.'},theory:'With no heat loss, heat lost by the hot metal equals heat gained by the water.',traps:'Real results also include the calorimeter’s heat capacity; it is ignored here.',quiz:[['Unit of specific heat capacity',['J/kg K','J/K','J/kg'],0],['Water’s c is about',['420','4200','42'],1],['Heat loss makes measured c',['too low','exact','unchanged'],0]]},
+{aim:'Find the specific heat capacity of a metal.',app:['Calorimeter','Metal blocks','Boiling water bath','Thermometer','Balance'],vars:'IV: metal mass. DV: final temperature. Controlled: initial temperatures.',f:'mₛ c (100 − T) = m<sub>w</sub> × 4200 × (T − 25)',leg:{c:'specific heat of metal (J/kg K)',mₛ:'metal mass (kg)','m<sub>w</sub>':'water mass (kg)',T:'final temperature (°C)'},units:['','kg K','J','°C','J/kg K'],badge:'Thermometer 0.1 °C',th:['Method of mixtures.','Energy is conserved.'],st:['Weigh metal and water.','Heat the metal to 100 °C.','Transfer quickly.','Stir and read the highest temperature.','Calculate c.'],
+dia:svg('<path d="M110 70V200H250V70M200 20V180" stroke="#4f46e5" stroke-width="3"/><rect x="140" y="160" width="40" height="35" fill="#94a3b8"/>'+lb('Thermometer',290,35,203,40)+lb('Water',290,110,240,110)+lb('Metal',60,150,140,175)),
+ex:[['Metal','mₛ g','m_w g','T °C','c'],['Al',100,200,'32.3','906']],work:'c = 0.2 × 4200 × 7.3 / (0.1 × 67.7) = 906 J/kg K',con:'Metals have much smaller specific heat than water.',tips:['Transfer the metal quickly.','Trick: water carried with the metal causes error.','Lag the calorimeter.']});
+
+const vw=()=>S.d?16:24;
+mk(14,{init:()=>({f:4,d:0,t:0}),head:['Depth','f (Hz)','1/f (s)','λ (cm)','v (cm/s)'],
+setup(){slider('f','Frequency (Hz)',2,10,1);sel('d','Water',[[0,'Deep'],[1,'Shallow']]);ctl('<p id="out"></p>')},
+tick(dt){S.t+=dt},draw(){bg();rr(60,40,640,320,8,S.d?'#bae6fd':'#7dd3fc','#334155');const L=vw()/S.f*16,o=(S.t*S.f*L)%L;g.lineWidth=4;for(let x=70+o;x<690;x+=L)line(x,46,x,354,'#ffffffdd',4);box(62,42,10,316,'#334155');for(let c=0;c<=40;c+=5){line(70+c*16,362,70+c*16,374);text(c,64+c*16,390)}text('cm',720,390);say(`Ruler reading: 5 wavelengths = <b>${(5*vw()/S.f).toFixed(1)} cm</b>`)},
+record(){const l=+(vw()/S.f).toFixed(2);return[S.d?'Shallow':'Deep',S.f,+(1/S.f).toFixed(3),l,+(S.f*l).toFixed(1)]},
+res(){const r=lastRow();return res(['v = f × λ',`v = ${r[1]} × ${r[3]}`],`Wave speed (${r[0]}) = ${r[4]} cm/s`)},
+graph:{x:2,y:3,xl:'1/f (s)',yl:'λ (cm)',note:'Slope = wave speed. Use one depth per graph.'},theory:'Water waves travel more slowly in shallow water; frequency stays the same.',traps:'Frequency does not change when the depth changes.',quiz:[['In shallow water λ',['grows','shrinks','stays'],1],['Frequency is set by the',['source','depth','tank size'],0],['v = ',['f/λ','fλ','λ/f'],1]]},
+{aim:'Verify v = fλ using water waves.',app:['Ripple tank','Vibrator','Lamp and screen','Ruler','Stroboscope'],vars:'IV: frequency. DV: wavelength. Controlled: depth.',f:'v = f λ',leg:{v:'wave speed (cm/s)',f:'frequency (Hz)',λ:'wavelength (cm)'},units:['','Hz','s','cm','cm/s'],badge:'Ruler 0.1 cm',th:['Bright lines on the screen are wavefronts.','At one depth, speed is constant.'],st:['Set the depth.','Set the frequency.','Freeze with a stroboscope.','Measure 5 wavelengths.','Plot λ against 1/f.'],
+dia:svg('<path d="M50 60H310V170H50ZM70 60V170M110 70V160M150 70V160M190 70V160M230 70V160" stroke="#4f46e5" stroke-width="3"/>'+lb('Vibrator',50,30,70,62)+lb('Wavefront',260,30,230,75)+lb('λ',170,200,170,160)),
+ex:[['f Hz','λ cm','v cm/s'],[4,'6.0','24'],[6,'4.0','24'],[8,'3.0','24']],work:'v = 4 × 6.0 = 24 cm/s',con:'Speed stays constant at one depth.',tips:['Measure several wavelengths, then divide.','Trick: refraction changes λ and v, not f.','Keep the tank level.']});
+
+const Lr=()=>Math.sqrt(S.M*9.8/.001)/(2*S.f)*100,on=()=>Math.abs(S.L-Lr())<=.2;
+mk(15,{init:()=>({f:256,M:4,L:50,t:0}),head:['f (Hz)','Load kg','L (cm)','1/L (m⁻¹)','fL (m/s)'],
+setup(){sel('f','Tuning fork (Hz)',[256,288,320,384,480,512].map(x=>[x,x]));slider('M','Load (kg)',1,5,.5);slider('L','Vibrating length (cm)',10,90,.1);ctl('<p id="out"></p>')},
+tick(dt){S.t+=dt},draw(){bg();rr(60,250,620,80,8,grad(0,250,0,330,'#d97706','#78350f'));const a=100,b=100+S.L*6,A=25/(1+(S.L-Lr())**2);[a,b].forEach(x=>poly('#334155',x-12,250,x+12,250,x,215));g.strokeStyle='#4f46e5';g.lineWidth=2;g.beginPath();g.moveTo(60,215);g.lineTo(a,215);for(let i=0;i<=30;i++)g.lineTo(a+(b-a)*i/30,215+A*Math.sin(Math.PI*i/30)*Math.sin(S.t*40));g.lineTo(720,215);g.stroke();line(720,215,720,330,'#475569',2);rr(690,330,60,30+S.M*8,6,'#b45309');text(S.M+' kg',702,350,'#fff');const m=(a+b)/2;text(on()?'⤵':'▲',m-7,on()?290:212,'#dc2626',20);say(on()?'<b>Resonance: rider thrown off ✓</b>':'Adjust the length until the paper rider flies off.')},
+record(){if(!on()){say('Find resonance first.');return null}return[S.f,S.M,+S.L.toFixed(1),+(100/S.L).toFixed(3),+(S.f*S.L/100).toFixed(1)]},
+res(){const r=lastRow(),mu=r[1]*9.8/(4*r[4]**2);return res(['μ = T / (4 (fL)²)',`μ = ${r[1]} × 9.8 / (4 × ${r[4]}²)`],`μ = ${(mu*1000).toFixed(2)} g/m`)},
+graph:{x:3,y:0,xl:'1/L (m⁻¹)',yl:'f (Hz)',note:'f ∝ 1/L. Keep the load fixed.'},theory:'A stretched wire resonates when its natural frequency equals the fork’s frequency.',traps:'Use tension in newtons (Mg), not the mass in kg.',quiz:[['Four times the tension makes f',['2 times','4 times','half'],0],['Halving L makes f',['half','double','same'],1],['At the bridges there are',['antinodes','nodes','nothing'],1]]},
+{aim:'Verify the law of length for a vibrating string.',app:['Sonometer','Tuning forks','Slotted weights','Paper rider','Metre scale'],vars:'IV: frequency. DV: resonant length. Controlled: tension, wire.',f:'f = (1 / 2L) √(T / μ)',leg:{f:'frequency (Hz)',L:'length (m)',T:'tension Mg (N)',μ:'mass per length (kg/m)'},units:['Hz','kg','cm','m⁻¹','m/s'],badge:'Scale 0.1 cm',th:['The fundamental has one loop.','fL is constant at fixed tension.'],st:['Set the load.','Strike a fork and place the rider.','Move the bridge until the rider flies.','Record the length.','Repeat with other forks.'],
+dia:svg('<path d="M30 100H330M330 100V160M30 120H310V170H30Z" stroke="#4f46e5" stroke-width="3"/><path d="M80 120L90 100L100 120M220 120L230 100L240 120" fill="#64748b"/>'+lb('Wire',180,60,180,98)+lb('Bridges',160,200,95,118)+lb('Load',320,200,330,162)),
+ex:[['f Hz','L cm','fL'],[256,'38.7','99.0'],[320,'30.9','99.0'],[384,'25.8','99.0']],work:'μ = 4 × 9.8 / (4 × 99²) = 1.0 g/m',con:'Resonant length is inversely proportional to frequency.',tips:['Never touch the vibrating wire with the fork.','Trick: sharper tuning means a narrower resonance.','Approach from both sides.']});
+
+const res1=n=>(2*n-1)*34600/(4*S.f)-.9,loud=()=>Math.max(...[1,2].map(n=>1/(1+((S.L-res1(n))/.8)**2)));
+mk(16,{init:()=>({f:512,L:10,t:0}),head:['f (Hz)','(2n−1)/f (ms)','Resonance','L (cm)'],
+setup(){sel('f','Tuning fork (Hz)',[512,480,384,320].map(x=>[x,x]));slider('L','Air column length (cm)',5,90,.1);ctl('<p id="out"></p>')},
+tick(dt){S.t+=dt},draw(){bg();const y=60+S.L*3.6;rr(330,60,70,345,6,'#e0f2fe88','#0369a1');box(333,y,64,402-y,'#38bdf8');for(let c=0;c<=90;c+=10){line(400,60+c*3.6,412,60+c*3.6);text(c,418,65+c*3.6)}const w=Math.sin(S.t*60)*4;line(350-w,15,350,45,'#475569',5);line(380+w,15,380,45,'#475569',5);line(350,45,380,45,'#475569',5);for(let i=1;i<=Math.round(loud()*5);i++){g.strokeStyle='#db2777';g.beginPath();g.arc(365,40,30+i*18,-.6,.6);g.stroke()}box(550,100,30,250,'#1e293b');box(553,347-loud()*244,24,loud()*244,loud()>.8?'#22c55e':'#f59e0b');text('Loudness',535,375);say(loud()>.9?'<b>Loudest: resonance ✓</b>':'Lower the water slowly and listen.')},
+record(){if(loud()<=.9){say('Find the loudest point first.');return null}const n=Math.abs(S.L-res1(1))<Math.abs(S.L-res1(2))?1:2;return[S.f,+((2*n-1)*1000/S.f).toFixed(3),n===1?'1st':'2nd',+S.L.toFixed(1)]},
+res(){const a=rows.find(r=>r[2]==='1st'&&rows.some(q=>q[0]===r[0]&&q[2]==='2nd'));if(!a)return need('Record 1st and 2nd resonance for the same fork.');const b=rows.find(q=>q[0]===a[0]&&q[2]==='2nd');return res(['v = 2f (L₂ − L₁)',`v = 2 × ${a[0]} × (${b[3]} − ${a[3]}) / 100`,`end correction e = (L₂ − 3L₁) / 2 = ${((b[3]-3*a[3])/2).toFixed(1)} cm`],`Speed of sound = ${(2*a[0]*(b[3]-a[3])/100).toFixed(0)} m/s`)},
+graph:{x:1,y:3,xl:'(2n−1)/f (ms)',yl:'L (cm)',note:'Slope × 40 = speed in m/s; intercept = −e.'},theory:'A tube closed at one end resonates at odd quarter wavelengths.',traps:'Do not forget the end correction when using only one resonance.',quiz:[['At the open end there is',['a node','an antinode','silence'],1],['L₂ − L₁ equals',['λ/4','λ/2','λ'],1],['Warmer air makes v',['larger','smaller','same'],0]]},
+{aim:'Find the speed of sound using a resonance tube.',app:['Resonance tube','Water reservoir','Tuning forks','Rubber pad','Metre scale'],vars:'IV: frequency. DV: resonant length. Controlled: temperature.',f:'L₁ + e = λ/4 &nbsp;|&nbsp; v = 2f(L₂ − L₁)',leg:{v:'speed of sound (m/s)',f:'frequency (Hz)',L:'air column (m)',e:'end correction (m)'},units:['Hz','ms','','cm'],badge:'Scale 0.1 cm',th:['Water closes the lower end.','e is about 0.3 × diameter.'],st:['Strike the fork.','Find the first loud point.','Find the second loud point.','Record both.','Calculate v and e.'],
+dia:svg('<path d="M160 50V205H200V50M165 10V35H195V10" stroke="#4f46e5" stroke-width="3"/><rect x="162" y="120" width="36" height="83" fill="#38bdf866"/>'+lb('Tuning fork',275,20,197,25)+lb('Air column L',80,80,160,85)+lb('Water',270,160,198,160)),
+ex:[['f Hz','L₁ cm','L₂ cm'],[512,'16.0','49.8'],[384,'21.6','66.7']],work:'v = 2 × 512 × (0.498 − 0.160) = 346 m/s',con:'Speed of sound is about 346 m/s at 25 °C.',tips:['Strike the fork on a rubber pad, not the table.','Trick: L₂ is slightly more than 3L₁.','Find each point twice and average.']});
+
+/* ---- Batch 5 (optics) ---- */
+{
+const sind=a=>Math.sin(rad(a)),deg=r=>r*180/Math.PI;
+const ray=(pts,c='#dc2626',dash)=>{g.save();g.shadowColor=c;g.shadowBlur=8;if(dash)g.setLineDash([7,6]);for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[x,y]=pts[i];line(a,b,x,y,c,2.5);if(!dash){const t=Math.atan2(y-b,x-a),mx=(a+x)/2,my=(b+y)/2;poly(c,mx+8*Math.cos(t),my+8*Math.sin(t),mx+7*Math.cos(t+2.5),my+7*Math.sin(t+2.5),mx+7*Math.cos(t-2.5),my+7*Math.sin(t-2.5))}}g.restore()};
+const dark=()=>box(0,0,760,440,grad(0,0,0,440,'#0f172a','#1e1b4b'));
+
+
+
+mk(17,{init:()=>({i:30,random:false}),head:['Angle i °','Angle r °','Deviation °'],
+setup(){slider('i','Angle of incidence (°)',0,80,5);ctl('<p><label><input type="checkbox" id="rnd"> Protractor reading error</label></p><p id="out"></p>');$('#rnd').onchange=e=>S.random=e.target.checked},
+draw(){dark();const s=sind(S.i),c=Math.cos(rad(S.i)),P=[380,360];box(150,360,460,14,grad(0,360,0,374,'#e2e8f0','#64748b'));for(let x=155;x<610;x+=16)line(x,374,x-9,388,'#64748b');g.strokeStyle='#ffffff55';g.beginPath();g.arc(380,360,150,Math.PI,0);g.stroke();for(let a=-90;a<=90;a+=10){const q=sind(a),w=Math.cos(rad(a));line(380+150*q,360-150*w,380+(a%30?157:164)*q,360-(a%30?157:164)*w,'#fff');if(a%30===0)text(Math.abs(a)+'°',370+180*q,365-178*w,'#cbd5e1',11)}ray([[380,360],[380,110]],'#94a3b8',1);ray([[380-300*s,360-300*c],P]);ray([P,[380+300*s,360-300*c]],'#facc15');say(`Incidence <b>${S.i}°</b>`)},
+record(){const r=+(S.i+(S.random?Math.random()-.5:0)).toFixed(1);return[S.i,r,180-2*S.i]},
+res(){const r=lastRow();return res(['Law: angle of incidence = angle of reflection',`i = ${r[0]}°, r = ${r[1]}°`],`i ≈ r, deviation = ${r[2]}°`)},
+graph:{x:0,y:1,xl:'i (°)',yl:'r (°)',note:'Slope should be 1.'},theory:'Angles are measured from the normal. The incident ray, reflected ray and normal lie in one plane.',traps:'Do not measure from the mirror surface.',quiz:[['i = 40°, angle between rays is',['40°','80°','100°'],1],['A plane mirror image is',['real','virtual','magnified'],1],['Turning the mirror 10° turns the reflected ray',['10°','20°','5°'],1]]},
+{aim:'Verify the laws of reflection.',app:['Plane mirror','Ray box','Protractor','White paper','Pins'],vars:'IV: angle i. DV: angle r. Controlled: same mirror.',f:'∠i = ∠r',leg:{i:'angle of incidence (°)',r:'angle of reflection (°)'},units:['°','°','°'],badge:'Protractor 0.5°',th:['Both angles are measured from the normal.','The image is as far behind as the object is in front.'],st:['Draw the mirror line and normal.','Set the incidence angle.','Mark the reflected ray.','Measure r.','Repeat for 5 angles.'],
+dia:svg('<path d="M50 170H310M180 170V40" stroke="#64748b" stroke-width="3"/><path d="M90 60L180 170L270 60" stroke="#dc2626" stroke-width="3"/>'+lb('Incident ray',70,30,108,80)+lb('Reflected ray',290,30,252,80)+lb('Normal',180,15,180,45)+lb('Mirror',300,200,290,172)),
+ex:[['i °','r °'],[30,30],[45,45],[60,60]],work:'i = 45°, r = 45°',con:'The angle of incidence equals the angle of reflection.',tips:['Place pins far apart.','Trick: at i = 0 the ray retraces its path.','Use the silvered face as the mirror line.']});
+
+const MED=[['Glass',1.5],['Perspex',1.49],['Water',1.33]];
+const rf=()=>{const n=MED[S.m][1],r=deg(Math.asin(sind(S.i)/n));if(!S.p)return{n,r,extra:+(4*sind(S.i-r)/Math.cos(rad(r))).toFixed(2)};const r2=60-r,q=n*sind(r2),e=q<=1?deg(Math.asin(q)):null;return{n,r,r2,e,extra:e===null?'TIR':+(S.i+e-60).toFixed(1)}};
+mk(18,{init:()=>({i:45,m:0,p:0}),head:['Shape','Angle i °','Angle r °','sin r','sin i','Shift cm / δ °'],
+setup(){sel('p','Shape',[[0,'Glass block (4 cm)'],[1,'Prism (60°)']]);sel('m','Material',MED.map((x,i)=>[i,x[0]]));slider('i','Angle of incidence (°)',10,80,1);ctl('<p id="out"></p>')},
+draw(){dark();const q=rf(),fill='#38bdf833';if(!S.p){rr(180,160,420,160,4,fill,'#7dd3fc');const x=300,dx=160*Math.tan(rad(q.r)),t=Math.tan(rad(S.i));ray([[x,70],[x,250]],'#94a3b8',1);ray([[x-110*t,50],[x,160]].map(v=>[Math.max(10,v[0]),v[0]<10?160-(x-10)/t:v[1]]));ray([[x,160],[x+dx,320]],'#facc15');ray([[x+dx,320],[x+dx+90*t,410]].map(v=>v[0]>750?[750,320+(750-x-dx)/t]:v));ray([[x,160],[x+160*t,320]],'#64748b',1)}
+else{const A=[380,80],B=[250,305],C=[510,305],P=[315,192.5];poly(fill,...A,...B,...C);g.strokeStyle='#7dd3fc';g.stroke();const dir=a=>[Math.cos(rad(a)),Math.sin(rad(a))],hit=(o,d,a,b)=>{const ex=b[0]-a[0],ey=b[1]-a[1],t=((a[0]-o[0])*ey-(a[1]-o[1])*ex)/(d[0]*ey-d[1]*ex);return[o[0]+d[0]*t,o[1]+d[1]*t]};const d0=dir(30-S.i),d1=dir(30-q.r);ray([[P[0]-200*d0[0],P[1]-200*d0[1]],P]);const Q=hit(P,d1,A,C);ray([P,Q],'#facc15');if(q.e!==null){const d2=dir(q.e-30);ray([Q,[Q[0]+200*d2[0],Q[1]+200*d2[1]]])}}
+say(`r = <b>${q.r.toFixed(1)}°</b>, ${S.p?(q.e===null?'total internal reflection':'deviation '+q.extra+'°'):'lateral shift '+q.extra+' cm'}`)},
+record(){const q=rf();return[S.p?'Prism':'Block',S.i,+q.r.toFixed(1),+sind(q.r).toFixed(3),+sind(S.i).toFixed(3),q.extra]},
+res(){const r=lastRow();return res(['n = sin i / sin r',`n = ${r[4]} / ${r[3]}`],`Refractive index = ${(r[4]/r[3]).toFixed(2)}`)},
+graph:{x:3,y:4,xl:'sin r',yl:'sin i',note:'Slope = refractive index. Use one material.'},theory:'Light bends towards the normal on entering a denser medium.',traps:'Plot sines, not angles.',quiz:[['At i = 0° the ray',['bends','goes straight','reflects back only'],1],['The emergent ray from a block is',['parallel to the incident ray','perpendicular','reversed'],0],['A prism’s deviation has',['one minimum','no minimum','two maxima'],0]]},
+{aim:'Study refraction and find the refractive index.',app:['Glass block','Prism','Ray box','Protractor','Pins'],vars:'IV: angle i. DV: angle r. Controlled: material.',f:'n = sin i / sin r &nbsp;|&nbsp; δ = i + e − A',leg:{n:'refractive index',i:'incidence (°)',r:'refraction (°)',e:'emergence (°)',A:'prism angle (°)',δ:'deviation (°)'},units:['','°','°','','','cm or °'],badge:'Protractor 0.5°',th:['Snell’s law links the sines.','A block shifts the ray sideways.'],st:['Trace the block.','Set the incidence angle.','Mark the emergent ray.','Measure r.','Plot sin i against sin r.'],
+dia:svg('<rect x="80" y="80" width="200" height="90" stroke="#0284c7" stroke-width="3"/><path d="M90 20L140 80L175 170L225 230M140 35V135" stroke="#dc2626" stroke-width="2"/>'+lb('Incident',55,45,108,40)+lb('Normal',200,30,142,45)+lb('Refracted',310,115,158,125)+lb('Emergent',300,200,210,210)),
+ex:[['i °','r °','n'],[30,'19.5','1.50'],[45,'28.1','1.50'],[60,'35.3','1.50']],work:'n = sin 45° / sin 28.1° = 1.50',con:'sin i / sin r is constant for a given material.',tips:['Keep the block in its outline.','Trick: frequency does not change on refraction.','Use angles above 20° to reduce error.']});
+
+const FOC=[['Convex lens',10,0],['Concave lens',-10,0],['Concave mirror',10,1],['Convex mirror',-10,1]];
+const img=()=>{const[,f,m]=FOC[S.k],v=S.u===f?Infinity:S.u*f/(S.u-f);return{f,m,v,mag:-v/S.u}};
+mk(19,{init:()=>({k:0,u:25}),head:['Optic','u (cm)','v (cm)','m','1/u','1/v','f (cm)'],
+setup(){sel('k','Optic (|f| = 10 cm)',FOC.map((x,i)=>[i,x[0]]));slider('u','Object distance u (cm)',5,60,1);ctl('<p id="out"></p>')},
+draw(){dark();const q=img(),A=250,h=50,O=400-S.u*5;line(10,A,750,A,'#64748b');g.save();if(q.m){g.strokeStyle='#e2e8f0';g.lineWidth=6;g.beginPath();g.arc(q.f>0?150:650,A,250,q.f>0?-.45:Math.PI-.45,q.f>0?.45:Math.PI+.45);g.stroke()}else if(q.f>0)oval(400,A,14,120,'#38bdf866');else poly('#38bdf866',386,130,414,130,404,A,414,370,386,370,396,A);g.restore();for(const x of[-10,10,-20,20]){dot(400+x*5,A,3,'#fde047');text(Math.abs(x)===10?'F':'2F',394+x*5,A+20,'#fde047',12)}
+const arrow=(x,H,c)=>{line(x,A,x,A-H,c,4);poly(c,x-7,A-H+(H>0?9:-9),x+7,A-H+(H>0?9:-9),x,A-H)};arrow(O,h,'#4ade80');
+if(isFinite(q.v)){const d=q.m?-1:1,I=[400+d*q.v*5,A-q.mag*h];[[400,A-h],[400,A]].forEach((P,n)=>{const k=(I[1]-P[1])/(I[0]-P[0]||.001);ray([[O,A-h],P],n?'#facc15':'#f87171');ray([P,[400+d*350,P[1]+k*d*350]],n?'#facc15':'#f87171');if(q.v<0)ray([P,I],'#94a3b8',1)});arrow(I[0],q.mag*h,'#f472b6')}
+say(isFinite(q.v)?`Image: <b>${q.v>0?'real, inverted':'virtual, erect'}</b>, v = ${q.v.toFixed(1)} cm, m = ${q.mag.toFixed(2)}`:'Object at F: image at infinity.')},
+record(){const q=img();if(!isFinite(q.v)){say('Image is at infinity. Move the object.');return null}return[FOC[S.k][0],S.u,+q.v.toFixed(2),+q.mag.toFixed(2),+(1/S.u).toFixed(4),+(1/q.v).toFixed(4),+(S.u*q.v/(S.u+q.v)).toFixed(1)]},
+res(){const r=lastRow();return res(['1/f = 1/u + 1/v (real is positive)',`1/f = ${r[4]} + (${r[5]})`],`f (${r[0]}) = ${r[6]} cm`)},
+graph:{x:4,y:5,xl:'1/u (cm⁻¹)',yl:'1/v (cm⁻¹)',note:'Intercept = 1/f, slope = −1. Use one optic.'},theory:'Uses the real-is-positive convention: real distances are positive, virtual negative. If your board uses Cartesian signs, convert before writing the formula.',traps:'Do not mix sign conventions in one answer. A virtual image cannot be caught on a screen.',quiz:[['Convex lens, object inside F gives',['real image','virtual, magnified image','no image'],1],['A convex mirror image is',['virtual and smaller','real','larger'],0],['At 2F a convex lens gives m =',['−1','+2','0'],0]]},
+{aim:'Locate images and find focal length.',app:['Lenses and mirrors','Optical bench','Illuminated object','Screen','Metre scale'],vars:'IV: u. DV: v. Controlled: same optic.',f:'1/f = 1/u + 1/v &nbsp;|&nbsp; m = −v / u',leg:{f:'focal length (cm)',u:'object distance (cm)',v:'image distance (cm)',m:'magnification'},units:['','cm','cm','','cm⁻¹','cm⁻¹','cm'],badge:'Bench 0.1 cm',th:['Rays through the centre or pole locate the image.','Negative m means inverted.'],st:['Choose an optic.','Set the object distance.','Locate the sharp image.','Record u and v.','Plot 1/v against 1/u.'],
+dia:svg('<path d="M20 120H340" stroke="#64748b"/><ellipse cx="180" cy="120" rx="10" ry="70" stroke="#0284c7" stroke-width="3"/><path d="M80 120V80M280 120V160" stroke="#16a34a" stroke-width="4"/><path d="M80 80H180L280 160M80 80L280 160" stroke="#dc2626"/>'+lb('Object',60,40,80,82)+lb('Lens',220,30,186,55)+lb('Image',300,200,282,162)),
+ex:[['u cm','v cm','f cm'],[15,'30.0','10.0'],[20,'20.0','10.0'],[30,'15.0','10.0']],work:'1/f = 1/15 + 1/30, f = 10 cm',con:'The mirror and lens formula gives a constant focal length.',tips:['Keep centres at one height.','Trick: half a lens still forms the full image, but dimmer.','Find f roughly with a distant object first.']});
+
+const SL=[['Glass',1.5],['Perspex',1.49],['Water',1.33]],POS=['R1: mark, no slab','R2: mark through slab','R3: dust on top'];
+const aim=()=>[2,2+S.th*(1-1/SL[S.m][1]),2+S.th][S.p],sharp=()=>Math.abs(S.h-aim())<.0051;
+mk(20,{init:()=>({m:0,th:3,p:0,h:1.5,got:[]}),head:['Slab','R1 cm','R2 cm','R3 cm','Real depth cm','Apparent cm','n'],
+setup(){const clear=()=>S.got=[];sel('m','Slab',SL.map((x,i)=>[i,x[0]]),clear);slider('th','Slab thickness (cm)',1,4,.5,clear);sel('p','Focus on',POS.map((x,i)=>[i,x]));slider('h','Microscope height (cm)',1.5,6.5,.01);[-.01,-.001,.001,.01].forEach(d=>btn((d>0?'+':'')+d,()=>{S.h=+(S.h+d).toFixed(3);$('#h').value=S.h;$('#v_h').textContent=S.h}));ctl('<p id="out"></p>')},
+draw(){dark();const y=390-S.h*38,blur=Math.min(12,Math.abs(S.h-aim())*14);rr(100,390,330,16,4,'#475569');if(S.p)rr(190,390-S.th*38,150,S.th*38,4,'#38bdf844','#7dd3fc');box(462,40,14,366,'#64748b');rr(250,y-135,34,105,8,grad(250,0,284,0,'#94a3b8','#f1f5f9','#475569'));box(282,y-90,185,12,'#94a3b8');poly('#334155',255,y-30,279,y-30,267,y-12);g.save();g.beginPath();g.arc(620,150,95,0,7);g.fillStyle='#f8fafc';g.fill();g.clip();g.filter=`blur(${blur}px)`;line(540,150,700,150,'#0f172a',5);line(620,70,620,230,'#0f172a',5);g.restore();text('Eyepiece view',575,270,'#fff');rr(530,300,190,50,8,'#000');text(S.h.toFixed(3)+' cm',575,332,'#4ade80',22);say(sharp()?'<b>Sharp focus ✓</b>':'Adjust until the cross is sharp.')},
+record(){if(!sharp()){say('Bring into sharp focus first.');return null}S.got[S.p]=+S.h.toFixed(3);const[a,b,c]=S.got;if([a,b,c].some(x=>x===undefined)){say(`Saved ${POS[S.p].slice(0,2)}. Now focus another position.`);return null}S.got=[];return[SL[S.m][0],a,b,c,+(c-a).toFixed(3),+(c-b).toFixed(3),+((c-a)/(c-b)).toFixed(3)]},
+res(){const r=lastRow();return res(['n = real depth / apparent depth = (R3 − R1) / (R3 − R2)',`n = ${r[4]} / ${r[5]}`],`Refractive index of ${r[0]} = ${r[6]}`)},
+graph:{x:5,y:4,xl:'Apparent depth (cm)',yl:'Real depth (cm)',note:'Slope = n. Vary thickness for one material.'},theory:'A mark under a slab appears raised because light bends on leaving it.',traps:'Move the microscope only vertically between readings.',quiz:[['Apparent depth is',['less than real','more','equal'],0],['n =',['apparent/real','real/apparent','real − apparent'],1],['The dust marks the',['bottom','top surface','middle'],1]]},
+{aim:'Find n using a travelling microscope.',app:['Travelling microscope','Glass slab','Ink cross','Chalk dust'],vars:'IV: thickness. DV: apparent depth. Controlled: material.',f:'n = (R₃ − R₁) / (R₃ − R₂)',leg:{n:'refractive index','R₁':'mark without slab (cm)','R₂':'mark through slab (cm)','R₃':'top surface (cm)'},units:['','cm','cm','cm','cm','cm',''],badge:'Least count 0.001 cm',th:['Real depth is R₃ − R₁.','Apparent depth is R₃ − R₂.'],st:['Focus on the bare mark and record.','Place the slab, refocus and record.','Focus on dust on top and record.','Calculate n.','Repeat for other thicknesses.'],
+dia:svg('<path d="M80 200H280" stroke="#64748b" stroke-width="4"/><rect x="120" y="130" width="100" height="68" stroke="#0284c7" stroke-width="3"/><path d="M170 30V90M155 30H185M170 90l-8-20h16Z" stroke="#4f46e5" stroke-width="4"/>'+lb('Microscope',280,40,185,50)+lb('Slab',290,140,220,150)+lb('Ink mark',60,160,170,198)),
+ex:[['R1','R2','R3','n'],['2.000','3.000','5.000','1.500']],work:'n = (5.000 − 2.000) / (5.000 − 3.000) = 1.50',con:'Real depth divided by apparent depth gives n.',tips:['Remove parallax before reading.','Turn the screw one way to avoid backlash.','Trick: the shift is t(1 − 1/n).']});
+
+const beta=()=>S.l*S.D/S.d*.001;
+mk(21,{init:()=>({l:650,d:.25,D:1}),head:['λ (nm)','d (mm)','D (m)','D/d (m/mm)','β (mm)'],
+setup(){sel('l','Laser',[[650,'Red'],[532,'Green'],[405,'Violet']]);slider('d','Slit separation d (mm)',.1,.5,.05);slider('D','Screen distance D (m)',.5,2,.1);ctl('<p id="out"></p>')},
+col(a=1){return`rgba(${{650:'255,40,40',532:'40,255,80',405:'150,80,255'}[S.l]},${a})`},
+draw(){dark();const b=beta(),x=250+S.D*120;rr(30,95,100,40,8,'#475569');ray([[130,115],[200,115]],this.col());box(200,60,10,48,'#94a3b8');box(200,112,10,6,'#94a3b8');box(200,122,10,50,'#94a3b8');for(let k=-2;k<=2;k++)line(210,115,x,115+k*b*7,this.col(.35),2);box(x,40,10,160,'#e2e8f0');for(let X=40;X<720;X+=2){const mm=(X-380)/34,I=Math.cos(Math.PI*mm/b)**2*Math.exp(-mm*mm/80);box(X,240,2,80,this.col(I))}for(let m=-10;m<=10;m++){line(380+m*34,325,380+m*34,m%5?333:340,'#fff');if(m%5===0)text(m+' mm',365+m*34,356,'#fff',12)}say(`10 fringe widths = <b>${(10*b).toFixed(1)} mm</b>`)},
+record(){return[S.l,S.d,S.D,+(S.D/S.d).toFixed(2),+beta().toFixed(3)]},
+res(){const r=lastRow();return res(['λ = β d / D',`λ = ${r[4]} × 10⁻³ × ${r[1]} × 10⁻³ / ${r[2]}`],`Wavelength = ${(r[4]/r[3]*1000).toFixed(0)} nm`)},
+graph:{x:3,y:4,xl:'D/d (m/mm)',yl:'β (mm)',note:'Slope × 1000 = wavelength in nm. Keep one laser.'},theory:'Light from two slits interferes, giving equally spaced bright and dark fringes.',traps:'β is the spacing between neighbouring bright fringes, not the width of the whole pattern.',quiz:[['Increasing d makes fringes',['closer','wider','unchanged'],0],['Compared with red, violet fringes are',['wider','narrower','equal'],1],['In water the fringe width',['decreases','increases','stays'],0]]},
+{aim:'Measure the wavelength of laser light.',app:['Laser','Double slit','Screen','Metre tape','Vernier scale'],vars:'IV: D or d. DV: fringe width. Controlled: wavelength.',f:'β = λ D / d',leg:{β:'fringe width (m)',λ:'wavelength (m)',D:'slit to screen (m)',d:'slit separation (m)'},units:['nm','mm','m','m/mm','mm'],badge:'Scale 0.1 mm',th:['Path difference nλ gives bright fringes.','Fringe width is uniform near the centre.'],st:['Never look into the laser.','Set d and D.','Measure 10 fringe widths.','Divide by 10.','Calculate λ.'],
+dia:svg('<path d="M30 110H100M100 60V102M100 108V112M100 118V165M300 50V180M100 105L300 60M100 115L300 160M100 110H300" stroke="#dc2626" stroke-width="2"/>'+lb('Laser',45,70,50,108)+lb('Double slit',100,200,100,165)+lb('Screen',300,205,300,182)+lb('D',200,200,200,112)),
+ex:[['d mm','D m','β mm'],[0.25,1,'2.60'],[0.25,2,'5.20']],work:'λ = 2.60×10⁻³ × 0.25×10⁻³ / 1 = 650 nm',con:'Fringe width is proportional to D/d.',tips:['Measure many fringes at once.','Trick: fringes need coherent sources.','Keep the screen parallel to the slits.']});
+}
+
+/* ---- Batch 6 (electricity) ---- */
+{
+const dial=(x,y,f,name,val)=>{rr(x-75,y-70,150,115,14,'#1e293b');rr(x-66,y-62,132,80,8,'#f8fafc');for(let k=0;k<=10;k++){const a=Math.PI*(1.2+.6*k/10);line(x+52*Math.cos(a),y+15+52*Math.sin(a),x+(k%5?58:62)*Math.cos(a),y+15+(k%5?58:62)*Math.sin(a))}const a=Math.PI*(1.2+.6*Math.max(-.02,Math.min(1.02,f)));line(x,y+15,x+55*Math.cos(a),y+15+55*Math.sin(a),'#dc2626',2.5);dot(x,y+15,5,'#0f172a');text(name+' '+val,x-60,y+38,'#4ade80',15)};
+const wire=(c,...p)=>{for(let i=2;i<p.length;i+=2)line(p[i-2],p[i-1],p[i],p[i+1],c,3)};
+
+
+const PART=['Resistor 10 Ω','Resistor 22 Ω','Filament lamp'],amp=()=>S.c===2?S.V/(4+1.5*S.V):S.V/[10,22][S.c];
+mk(22,{init:()=>({c:0,V:2}),head:['Component','Voltage V','Current A','R = V/I (Ω)'],
+setup(){sel('c','Component',PART.map((x,i)=>[i,x]));slider('V','Supply voltage (V)',0,12,.5);ctl('<p id="out"></p>')},
+draw(){bg();const I=amp();wire('#b45309',140,120,140,80,620,80,620,240,140,240,140,160);rr(105,120,70,40,6,'#334155');text(S.V+' V',122,146,'#fde047');if(S.c===2){oval(380,80,30,30,`rgba(253,224,71,${.15+I*1.3})`);g.strokeStyle='#0f172a';g.beginPath();g.arc(380,80,30,0,7);g.stroke();line(362,80,398,80,'#f97316',4)}else{rr(335,65,90,30,8,'#fcd9a8','#78350f');['#b45309','#111827','#dc2626'].forEach((c,i)=>box(350+i*16,66,8,28,c))}for(let i=0;i<8&&I;i++){const x=140+((performance.now()*I/6+i*60)%480);dot(x,240,4,'#2563eb')}dial(240,340,I/1.2,'A',I.toFixed(3));dial(520,340,S.V/12,'V',S.V.toFixed(2));text('Voltmeter is across the component; ammeter is in series.',190,420,'#fff',13)},
+record(){if(!S.V){say('Apply a voltage first.');return null}const I=+amp().toFixed(3);return[PART[S.c],S.V,I,+(S.V/I).toFixed(2)]},
+res(){const r=rows.filter(r=>r[0]===lastRow()[0]);return res(['R = V / I',`readings of ${lastRow()[0]}: ${r.map(x=>x[3]).join(', ')} Ω`],lastRow()[0]==='Filament lamp'?'Resistance rises as the lamp gets hotter (non-ohmic)':`Mean R = ${avg(r.map(x=>x[3])).toFixed(2)} Ω`)},
+graph:{x:2,y:1,xl:'I (A)',yl:'V (V)',note:'Slope = resistance for an ohmic resistor. Plot one component at a time.'},theory:'At constant temperature, current through a metallic conductor is proportional to voltage.',traps:'Check which axis is V before calling the slope R or 1/R.',quiz:[['An ammeter is connected in',['series','parallel','either'],0],['A filament lamp is',['ohmic','non-ohmic','a semiconductor'],1],['6 V across 12 Ω gives',['2 A','0.5 A','72 A'],1]]},
+{aim:'Verify Ohm’s law and plot V–I graphs.',app:['Battery or supply','Ammeter','Voltmeter','Resistors and lamp','Rheostat'],vars:'IV: voltage. DV: current. Controlled: temperature.',f:'V = I R',leg:{V:'potential difference (V)',I:'current (A)',R:'resistance (Ω)'},units:['','V','A','Ω'],badge:'Meters 0.001 A',th:['A straight line through the origin means ohmic.','Heating changes resistance.'],st:['Connect the circuit.','Set a low voltage.','Read V and I.','Increase in steps.','Plot V against I.'],
+dia:svg('<path d="M60 90V50H300V180H60V130M40 100H80M50 120H70" stroke="#4f46e5" stroke-width="3"/><rect x="150" y="38" width="60" height="24" fill="#fcd9a8"/><circle cx="180" cy="180" r="16" stroke="#dc2626" stroke-width="3"/><path d="M135 50V100H165M225 50V100H195" stroke="#16a34a" stroke-width="2"/><circle cx="180" cy="100" r="15" stroke="#16a34a" stroke-width="3"/>'+lb('Cell',35,160,60,120)+lb('R',180,10,180,38)+lb('Voltmeter V',290,110,196,100)+lb('Ammeter A',260,210,196,185)),
+ex:[['V','I A','R Ω'],[2,'0.200','10.0'],[4,'0.400','10.0'],[6,'0.600','10.0']],work:'Slope = (6 − 2) / (0.6 − 0.2) = 10 Ω',con:'For a resistor at constant temperature, V/I is constant.',tips:['Switch off between readings to limit heating.','Trick: a voltmeter has very high resistance.','Check meter zero errors.']});
+
+const bal=()=>100*S.X/(S.X+S.R),gd=()=>(S.l-bal())*(S.X+S.R)/60;
+mk(23,{init:()=>({R:5,l:30,X:[3.3,4.7,6.8][Math.floor(Math.random()*3)]}),head:['R (Ω)','Balance l (cm)','100 − l','(100−l)/l','X (Ω)'],
+setup(){slider('R','Resistance box R (Ω)',1,20,1);slider('l','Jockey position l (cm)',1,99,.1);btn('New unknown',()=>openLab(23));ctl('<p id="out"></p>')},
+draw(){bg();rr(40,240,680,90,8,'#92400e');const x=80+S.l*6;line(80,270,680,270,'#e2e8f0',3);for(let c=0;c<=100;c+=10){line(80+c*6,280,80+c*6,292,'#fff');text(c,73+c*6,310,'#fff',11)}wire('#b45309',80,270,80,150,190,150);wire('#b45309',270,150,490,150);wire('#b45309',570,150,680,150,680,270);rr(190,130,80,40,6,'#db2777');text('X = ?',208,156,'#fff');rr(490,130,80,40,6,'#4f46e5');text('R '+S.R+' Ω',502,156,'#fff');wire('#16a34a',380,150,380,70,x,70,x,262);poly('#fde047',x-9,245,x+9,245,x,268);dial(380,75,.5+gd()/10,'G',gd().toFixed(2));say(Math.abs(S.l-bal())<=.15?'<b>Null point ✓</b>':'Slide until the galvanometer reads zero.')},
+record(){if(Math.abs(S.l-bal())>.15){say('Find the null point first.');return null}const l=+S.l.toFixed(1);return[S.R,l,+(100-l).toFixed(1),+((100-l)/l).toFixed(3),+(S.R*l/(100-l)).toFixed(2)]},
+res(){return res(['X / R = l / (100 − l)',`X = ${lastRow()[0]} × ${lastRow()[1]} / ${lastRow()[2]}`],`Unknown X = ${avg(rows.map(r=>r[4])).toFixed(2)} Ω`)},
+graph:{x:3,y:0,xl:'(100 − l)/l',yl:'R (Ω)',note:'Slope = X.'},theory:'At balance no current flows through the galvanometer, so the bridge arms are in proportion.',traps:'Do not drag the jockey along the wire. Note which gap holds X.',quiz:[['At null point the galvanometer current is',['zero','maximum','half'],0],['Most accurate balance is near',['10 cm','50 cm','95 cm'],1],['It works on the principle of',['Wheatstone bridge','induction','Faraday'],0]]},
+{aim:'Find an unknown resistance using a meter bridge.',app:['Meter bridge','Resistance box','Galvanometer','Cell and key','Jockey'],vars:'IV: R. DV: balance length. Controlled: unknown X.',f:'X = R · l / (100 − l)',leg:{X:'unknown resistance (Ω)',R:'known resistance (Ω)',l:'balance length on X side (cm)'},units:['Ω','cm','cm','','Ω'],badge:'Scale 0.1 cm',th:['Wire resistance is proportional to length.','Balance does not depend on the cell’s EMF.'],st:['Choose R.','Close the key.','Tap the jockey to find null.','Record l.','Repeat for other R.'],
+dia:svg('<path d="M40 180H320M40 180V80H110M150 80H210M250 80H320V180M180 80V130L190 176" stroke="#4f46e5" stroke-width="3"/><rect x="110" y="68" width="40" height="24" fill="#db2777"/><rect x="210" y="68" width="40" height="24" fill="#4f46e5"/>'+lb('X',130,30,130,68)+lb('R',230,30,230,68)+lb('G',150,120,180,115)+lb('Jockey',240,140,192,170)+lb('1 m wire',80,205,80,182)),
+ex:[['R Ω','l cm','X Ω'],[5,'48.5','4.71'],[10,'32.0','4.71']],work:'X = 5 × 48.5 / 51.5 = 4.71 Ω',con:'The bridge gives X from a ratio of lengths.',tips:['Choose R so the null is near the middle.','Swap X and R to reduce end errors.','Trick: keys stay open between readings.']});
+
+const CL=[['Daniell',1.08,1.5],['Leclanché',1.45,2]],len=()=>CL[S.c][1]/.005*(S.R?S.R/(S.R+CL[S.c][2]):1),pd=()=>(S.l-len())*.005;
+mk(24,{init:()=>({c:0,R:0,l:100}),head:['Cell','Shunt R (Ω)','Length l (cm)','1/R (Ω⁻¹)','l₀ / l'],
+setup(){sel('c','Cell',CL.map((x,i)=>[i,x[0]]));sel('R','Shunt across cell',[[0,'Key open (EMF)'],[2,'2 Ω'],[4,'4 Ω'],[5,'5 Ω'],[10,'10 Ω']]);slider('l','Jockey length l (cm)',1,400,.5);ctl('<p>Gradient 0.005 V/cm, 4 m wire</p><p id="out"></p>')},
+draw(){bg();rr(60,200,640,200,10,'#92400e');for(let i=0;i<4;i++){const y=225+i*45;line(80,y,680,y,'#e2e8f0',2.5);text(i*100+' cm',62,y-6,'#fff',11)}const row=Math.min(3,Math.floor((S.l-.01)/100)),p=S.l-row*100,x=80+(row%2?100-p:p)*6,y=225+row*45;poly('#fde047',x-9,y-24,x+9,y-24,x,y);rr(100,60,100,50,8,'#4f46e5');text(CL[S.c][0],112,90,'#fff');text(S.R?'R = '+S.R+' Ω':'key open',112,135,'#1e3a8a');dial(440,100,.5+pd(),'G',(pd()*100).toFixed(1));say(Math.abs(S.l-len())<=.5?'<b>Null point ✓</b>':'Move the jockey to the null point.')},
+record(){if(Math.abs(S.l-len())>.5){say('Find the null point first.');return null}const l0=CL[S.c][1]/.005;return[CL[S.c][0],S.R||'open',S.l,S.R?+(1/S.R).toFixed(3):0,+(l0/S.l).toFixed(3)]},
+res(){const o=n=>rows.find(r=>r[0]===n&&r[1]==='open'),a=o('Daniell'),b=o('Leclanché'),s=rows.find(r=>r[1]!=='open'&&o(r[0]));const t=[];if(a&&b)t.push(`E(Leclanché) / E(Daniell) = ${b[2]} / ${a[2]} = ${(b[2]/a[2]).toFixed(2)}`);if(s)t.push(`r (${s[0]}) = ${s[1]} × (${o(s[0])[2]} − ${s[2]}) / ${s[2]} = ${(s[1]*(o(s[0])[2]-s[2])/s[2]).toFixed(2)} Ω`);return t.length?res(t,'See the values above'):need('Record both cells with key open, or one cell open and shunted.')},
+graph:{x:3,y:4,xl:'1/R (Ω⁻¹)',yl:'l₀ / l',note:'Slope = internal resistance r. Use one cell.'},theory:'A potentiometer draws no current at balance, so it measures true EMF.',traps:'The driver cell’s EMF must exceed the EMF being measured.',quiz:[['It is better than a voltmeter because it',['draws no current at balance','is cheaper','is smaller'],0],['A longer wire makes it',['more sensitive','less sensitive','unchanged'],0],['r =',['R(l₀−l)/l','R l/l₀','l/R'],0]]},
+{aim:'Compare EMFs and find internal resistance.',app:['Potentiometer','Daniell and Leclanché cells','Driver battery','Galvanometer','Resistance box'],vars:'IV: cell, shunt R. DV: balance length. Controlled: wire current.',f:'E₁/E₂ = l₁/l₂ &nbsp;|&nbsp; r = R (l₀ − l) / l',leg:{E:'EMF (V)',l:'balance length (cm)',r:'internal resistance (Ω)',R:'shunt resistance (Ω)'},units:['','Ω','cm','Ω⁻¹',''],badge:'Scale 0.5 cm',th:['Potential drop is proportional to length.','At null the test cell gives no current.'],st:['Keep driver current steady.','Balance each cell with key open.','Close the key with a shunt.','Find the new length.','Calculate ratio and r.'],
+dia:svg('<path d="M40 60H320M40 60V20H320V60M40 60V150H100M140 150H180L230 66" stroke="#4f46e5" stroke-width="3"/><circle cx="160" cy="150" r="14" stroke="#16a34a" stroke-width="3"/>'+lb('Driver',180,5,180,20)+lb('Wire',90,85,90,62)+lb('Cell E',120,190,120,152)+lb('G',180,190,162,160)+lb('Jockey',280,110,220,82)),
+ex:[['Cell','R','l cm'],['Daniell','open','216.0'],['Daniell','5 Ω','166.0'],['Leclanché','open','290.0']],work:'r = 5 × (216 − 166) / 166 = 1.51 Ω; E ratio = 290 / 216 = 1.34',con:'Balance lengths give EMF ratio and internal resistance.',tips:['If deflection is one-sided, check polarities.','Trick: sensitivity = lower potential gradient.','Do not leave the shunt key closed.']});
+
+const G0=96,E0=2,K=14e-6,th=()=>E0/(S.R+G0)/K,ths=()=>E0/(S.R+G0*S.Sh/(G0+S.Sh))*S.Sh/(G0+S.Sh)/K,now=()=>S.on?ths():th();
+mk(25,{init:()=>({R:5000,Sh:50,on:0}),head:['R (Ω)','θ (div)','S (Ω)','G (Ω)','k (µA/div)','1/θ'],
+setup(){slider('R','Series resistance R (Ω)',4800,9000,100);sel('on','Shunt key',[[0,'Open: full deflection θ'],[1,'Closed']]);slider('Sh','Shunt S (Ω)',10,200,.5);ctl('<p id="out"></p>')},
+draw(){bg();wire('#b45309',120,330,120,120,640,120,640,330,120,330);rr(200,105,90,30,6,'#4f46e5');text('R '+S.R,215,125,'#fff');rr(90,200,60,40,6,'#334155');text('2 V',106,226,'#fde047');if(S.on){wire('#16a34a',320,210,320,330);wire('#16a34a',320,210,520,210,520,330);rr(380,195,80,30,6,'#db2777');text('S '+S.Sh,395,215,'#fff')}rr(330,320,180,20,4,'#64748b');dial(420,300,now()/30,'θ',now().toFixed(2));say(S.on&&Math.abs(ths()-th()/2)<=.05?'<b>Half deflection ✓</b>':`Full deflection θ = ${th().toFixed(2)}; target half = ${(th()/2).toFixed(2)} div`)},
+record(){if(!S.on||Math.abs(ths()-th()/2)>.05){say('Close the key and adjust S to half deflection.');return null}const t=+th().toFixed(2),G=S.R*S.Sh/(S.R-S.Sh);return[S.R,t,S.Sh,+G.toFixed(1),+(E0/((S.R+G)*t)*1e6).toFixed(2),+(1/t).toFixed(5)]},
+res(){const r=lastRow();return res(['G = R S / (R − S); k = E / ((R + G) θ)',`G = ${r[0]} × ${r[2]} / (${r[0]} − ${r[2]})`],`G = ${r[3]} Ω, figure of merit = ${r[4]} µA/div`)},
+graph:{x:5,y:0,xl:'1/θ (div⁻¹)',yl:'R (Ω)',note:'Slope = E/k and intercept = −G.'},theory:'When the shunt halves the deflection, half the current passes through the galvanometer.',traps:'R must be much larger than S, so the main current stays nearly unchanged.',quiz:[['At half deflection with large R, S is about',['G','2G','R'],0],['Figure of merit is current per',['volt','division','ohm'],1],['A galvanometer becomes an ammeter with a',['series high R','parallel low shunt','capacitor'],1]]},
+{aim:'Find galvanometer resistance and figure of merit.',app:['Galvanometer','2 V cell','Two resistance boxes','Keys'],vars:'IV: R. DV: shunt at half deflection. Controlled: EMF.',f:'G = RS / (R − S) &nbsp;|&nbsp; k = E / ((R + G) θ)',leg:{G:'galvanometer resistance (Ω)',S:'shunt (Ω)',R:'series resistance (Ω)',θ:'deflection (div)',k:'current per division (A)'},units:['Ω','div','Ω','Ω','µA/div','div⁻¹'],badge:'Read to 0.05 div',th:['The series resistance keeps current safe.','The shunt takes part of the current.'],st:['Set a high R first.','Note full deflection θ.','Close the shunt key.','Adjust S to θ/2.','Calculate G and k.'],
+dia:svg('<path d="M50 90V50H310V180H50V130M30 100H70M40 120H60M160 50V110H260V50" stroke="#4f46e5" stroke-width="3"/><rect x="80" y="38" width="50" height="24" fill="#4f46e5"/><rect x="185" y="98" width="50" height="24" fill="#db2777"/><circle cx="210" cy="50" r="18" stroke="#16a34a" stroke-width="3"/>'+lb('R',105,10,105,38)+lb('G',210,10,210,32)+lb('Shunt S',210,150,210,122)+lb('Cell',40,170,50,122)),
+ex:[['R Ω','θ div','S Ω','G Ω'],[5000,'28.03','94.0','95.8']],work:'G = 5000 × 94 / 4906 = 95.8 Ω',con:'Half deflection gives G without a second meter.',tips:['Never start with R = 0.','Trick: current sensitivity = 1/k.','Tap the meter gently to free the needle.']});
+
+const WF=['Sine','Square','Triangle'],osc_=t=>{const p=((t%1)+1)%1;return S.w===0?Math.sin(2*Math.PI*p):S.w===1?(p<.5?1:-1):1-4*Math.abs(p-.5)};
+mk(26,{init:()=>({w:0,f:100,A:3,td:2,vd:2,p:0}),head:['V/div','Height p-p (div)','Vpp (V)','ms/div','Period (div)','1000/T (Hz)','Set f (Hz)'],
+setup(){sel('w','Waveform',WF.map((x,i)=>[i,x]));slider('f','Signal frequency (Hz)',50,1000,50);slider('A','Peak voltage (V)',.5,8,.5);sel('td','Time base (ms/div)',[2,.2,.5,1,5].map(x=>[x,x]));sel('vd','Volts/div',[2,.5,1,5].map(x=>[x,x]));ctl('<p id="out"></p>')},
+tick(dt){S.p+=dt*.1},
+draw(){box(0,0,760,440,'#1e293b');rr(60,20,560,400,14,'#022c22','#64748b');for(let i=0;i<=10;i++)line(90+i*50,20,90+i*50,420,'#14532d');for(let j=0;j<=8;j++)line(90,20+j*50,590,20+j*50,'#14532d');line(90,220,590,220,'#22c55e55');g.save();g.beginPath();g.rect(90,20,500,400);g.clip();g.shadowColor='#4ade80';g.shadowBlur=12;g.strokeStyle='#4ade80';g.lineWidth=2.5;g.beginPath();for(let x=0;x<=500;x+=1){const t=x/50*S.td/1000;g.lineTo(90+x,220-osc_(t*S.f)*S.A/S.vd*50)}g.stroke();g.restore();[['CH1',60],[S.vd+' V/div',100],[S.td+' ms/div',140]].forEach(([t,y])=>text(t,642,y,'#e2e8f0',15));for(let i=0;i<3;i++){dot(670,230+i*65,22,ball(670,230+i*65,22,'#cbd5e1','#334155'));line(670,230+i*65,670+14*Math.cos(i*2+S.f/200),230+i*65+14*Math.sin(i*2+S.f/200),'#0f172a',3)}say('Count divisions for height and period, then Record.')},
+record(){const h=+(2*S.A/S.vd).toFixed(1),T=+(1000/S.f/S.td).toFixed(2);if(h>8||T>10||T<1){say('Adjust the scales so one full cycle fits, at least 1 division wide.');return null}return[S.vd,h,+(h*S.vd).toFixed(2),S.td,T,+(1000/(T*S.td)).toFixed(1),S.f]},
+res(){const r=lastRow(),d=[Math.SQRT2,1,Math.sqrt(3)][S.w];return res(['Vpp = height × V/div; T = width × time base',`Vpp = ${r[1]} × ${r[0]}; T = ${r[4]} × ${r[3]} ms`],`f = ${r[5]} Hz, Vrms (${WF[S.w]}) = ${(r[2]/2/d).toFixed(2)} V`)},
+graph:{x:5,y:6,xl:'Measured 1/T (Hz)',yl:'Set frequency (Hz)',note:'Slope should be 1.'},theory:'The CRO plots voltage against time.',traps:'Vpp is twice the peak value. Include the time base units.',quiz:[['The time base controls the',['horizontal axis','vertical axis','brightness'],0],['Sine Vrms equals',['Vpeak/√2','Vpeak × √2','Vpp'],0],['4 div at 0.5 ms/div is a period of',['2 ms','8 ms','0.125 ms'],0]]},
+{aim:'Measure voltage and frequency with a CRO.',app:['Oscilloscope','Signal generator','Probes'],vars:'IV: signal. DV: screen divisions. Controlled: calibration.',f:'f = 1 / T &nbsp;|&nbsp; V<sub>rms</sub> = V<sub>peak</sub> / √2 (sine)',leg:{T:'period (s)',f:'frequency (Hz)',V:'voltage (V)'},units:['V','div','V','ms','div','Hz','Hz'],badge:'Read to 0.1 div',th:['Height gives voltage.','Width of one cycle gives period.'],st:['Set the signal.','Choose volts/div.','Choose time base.','Count divisions.','Calculate f and Vpp.'],
+dia:svg('<rect x="60" y="30" width="240" height="160" stroke="#4f46e5" stroke-width="3"/><path d="M75 100Q95 40 115 100T155 100T195 100T235 100" stroke="#16a34a" stroke-width="3"/>'+lb('Screen',320,30,300,45)+lb('Amplitude',35,70,94,72)+lb('One period',115,215,115,102)),
+ex:[['f Hz','ms/div','Period div','V/div','Height div'],[100,2,'5.0',2,'3.0']],work:'T = 5.0 × 2 = 10 ms, f = 100 Hz; Vpp = 3 × 2 = 6 V',con:'A CRO measures both voltage and time.',tips:['Fill the screen for better accuracy.','Trick: DC shows as a shifted flat line.','Ground the probe.']});
+}
+
+/* ---- Batch 7 ---- */
+{
+const hex=n=>'#'+n.toString(16).padStart(6,'0');
+const screen=(x,y,label,val)=>{rr(x,y,170,70,10,'#0f172a','#64748b');text(label,x+12,y+22,'#94a3b8',13);text(val,x+12,y+54,'#4ade80',24)};
+const tube=(c,ppt,gas)=>{g.save();g.beginPath();g.roundRect(330,70,100,320,[6,6,50,50]);g.fillStyle='#e0f2fe55';g.fill();g.clip();box(330,210,100,180,c);if(ppt){box(330,310,100,80,ppt);for(let i=0;i<40;i++)dot(335+(i*37)%90,230+(i*53)%90,3,ppt)}if(gas)for(let i=0;i<18;i++)dot(340+(i*29)%80,385-((T*90+i*31)%175),3+i%3,'#ffffffcc');g.restore();g.strokeStyle='#475569';g.lineWidth=3;g.beginPath();g.roundRect(330,70,100,320,[6,6,50,50]);g.stroke();line(342,85,342,360,'#ffffffaa',4)};
+
+const titles=(n,x)=>x.slice(0,n);
+
+const DV=['Silicon (forward)','Germanium (forward)','Zener 5.1 V (reverse)'];
+const dio=()=>{if(S.d===2){const I=Math.max(0,(S.Vs-5.1)/110);return{V:I?5.1+10*I:S.Vs,I:I*1000}}const[Is,n]=[[1e-9,1.7],[1e-6,1.2]][S.d];let a=0,b=S.Vs;for(let k=0;k<50;k++){const m=(a+b)/2;Is*(Math.exp(m/(n*.02585))-1)>(S.Vs-m)/100?b=m:a=m}return{V:a,I:(S.Vs-a)*10}};
+mk(27,{init:()=>({d:0,Vs:.4}),head:['Device','Supply V','Diode V','Current mA'],
+setup(){sel('d','Diode',DV.map((x,i)=>[i,x]));slider('Vs','Supply voltage (V), 100 Ω in series',0,8,.1);ctl('<p id="out"></p>')},
+draw(){bg();const q=dio();for(const[a,b,c,d]of[[150,130,610,130],[610,130,610,240],[150,240,610,240],[150,130,150,240]])line(a,b,c,d,'#b45309',3);rr(115,165,70,40,6,'#334155');text(S.Vs.toFixed(1)+' V',128,191,'#fde047');rr(220,115,90,30,6,'#fcd9a8','#78350f');text('100 Ω',243,135);const rev=S.d===2;poly('#1e293b',rev?440:400,105,rev?440:400,155,rev?400:440,130);line(rev?400:440,105,rev?400:440,155,'#1e293b',5);if(q.I>.05)oval(420,130,45,45,`rgba(250,204,21,${Math.min(.5,q.I/60)})`);screen(180,290,'Voltage across diode',q.V.toFixed(2)+' V');screen(420,290,'Current',q.I.toFixed(2)+' mA');say(q.I<1?'Below the knee: very small current.':'<b>Conducting</b>')},
+record(){const q=dio();return[DV[S.d],+S.Vs.toFixed(1),+q.V.toFixed(2),+q.I.toFixed(2)]},
+res(){const n=lastRow()[0],r=rows.filter(r=>r[0]===n&&r[3]>=1).sort((a,b)=>a[3]-b[3]);if(!r.length)return need('Record readings with at least 1 mA.');const a=r[0],b=r[r.length-1];if(n===DV[2])return res(['Zener voltage is where the reverse current rises sharply'],`V<sub>z</sub> ≈ ${a[2]} V`);return res(['Dynamic resistance r<sub>d</sub> = ΔV / ΔI',b[3]>a[3]?`r<sub>d</sub> = (${b[2]} − ${a[2]}) / ((${b[3]} − ${a[3]}) × 10⁻³)`:'Record a second point to find r<sub>d</sub>.'],`Knee ≤ ${a[2]} V${b[3]>a[3]?`, r_d = ${((b[2]-a[2])/(b[3]-a[3])*1000).toFixed(1)} Ω`:''}`)},
+graph:{x:2,y:3,xl:'Diode voltage (V)',yl:'Current (mA)',nofit:true,note:'The I–V graph is a curve. Plot one device at a time.'},theory:'A p–n junction conducts easily in forward bias. A Zener holds a nearly constant voltage in reverse breakdown.',traps:'The knee is about 0.7 V for silicon and 0.3 V for germanium. Zeners work in reverse bias.',quiz:[['In forward bias the depletion layer',['narrows','widens','is unchanged'],0],['A Zener is used as a',['voltage regulator','amplifier','capacitor'],0],['Silicon knee voltage is about',['0.3 V','0.7 V','5 V'],1]]},
+{aim:'Plot diode and Zener characteristics.',app:['p–n diodes','Zener diode','100 Ω resistor','Voltmeter','Milliammeter'],vars:'IV: voltage. DV: current. Controlled: temperature.',f:'r<sub>d</sub> = ΔV / ΔI',leg:{'r<sub>d</sub>':'dynamic resistance (Ω)',V:'diode voltage (V)',I:'current (A)'},units:['','V','V','mA'],badge:'Meter 0.01 V',th:['Forward current rises sharply after the knee.','A series resistor limits current.'],st:['Choose a diode.','Raise the supply slowly.','Record V and I.','Take points past the knee.','Plot the characteristic.'],
+dia:svg('<path d="M50 100H145M215 100H310V180H50V100" stroke="#4f46e5" stroke-width="3"/><path d="M145 75V125L205 100ZM205 75V125" stroke="#dc2626" stroke-width="4"/><rect x="70" y="88" width="45" height="24" fill="#fcd9a8"/>'+lb('Resistor',80,40,92,88)+lb('Diode',180,40,175,85)+lb('Anode',150,155,150,112)+lb('Cathode',260,155,210,112)),
+ex:[['V','I mA'],['0.61','1.0'],['0.68','5.0'],['0.71','10.0']],work:'r_d = (0.71 − 0.68) / (5 × 10⁻³) = 6 Ω',con:'The diode conducts in one direction; the Zener regulates voltage.',tips:['Never connect a diode without a series resistor.','Trick: the band marks the cathode.','Take more points near the knee.']});
+
+const PM=[['Caesium',2.14],['Sodium',2.36],['Zinc',4.3]],fr=()=>3e8/(S.l*1e-9),v0=()=>6.626e-34*fr()/1.602e-19-PM[S.m][1],cur_=()=>v0()>0&&S.V<v0()?S.i*(1-S.V/v0()):0;
+const lc=l=>l<400?'#a78bfa':l<450?'#6366f1':l<500?'#38bdf8':l<570?'#4ade80':l<600?'#facc15':'#ef4444';
+mk(28,{init:()=>({m:0,l:400,i:60,V:0}),head:['Metal','λ (nm)','f (×10¹⁴ Hz)','Stopping V₀ (V)'],
+setup(){sel('m','Metal',PM.map((x,i)=>[i,x[0]]));slider('l','Wavelength (nm)',200,700,10);slider('i','Intensity (%)',10,100,10);slider('V','Retarding voltage (V)',0,4,.01);ctl('<p id="out"></p>')},
+draw(){box(0,0,760,440,'#0f172a');rr(170,80,420,190,90,'#38bdf81a','#7dd3fc');box(220,110,16,130,'#94a3b8');box(525,130,10,90,'#e2e8f0');poly(lc(S.l)+'55',40,20,100,10,236,130,236,230);text(S.l<380?'UV light':S.l+' nm',30,50,'#fff');const q=v0();if(q>0)for(let k=0;k<S.i/8;k++){let p=(T*(.2+q*.25)+k*.13)%1;const stop=S.V/q;if(p>stop&&stop>=1)p=1;const x=236+(stop<1?p:Math.min(p,q/S.V))*289;dot(x,120+(k*37)%110,4,'#fde047')}screen(230,320,'Photocurrent',cur_().toFixed(1)+' µA');screen(430,320,'Retarding voltage',S.V.toFixed(2)+' V');say(q<=0?'<b>No emission</b>: below threshold frequency.':cur_()?'Electrons still reach the collector.':'Current is zero.')},
+record(){const q=v0();if(q<=0||Math.abs(S.V-q)>.02){say('Raise V until the current just becomes zero.');return null}return[PM[S.m][0],S.l,+(fr()/1e14).toFixed(3),+S.V.toFixed(2)]},
+res(){const n=lastRow()[0],f=fit(rows.filter(r=>r[0]===n).map(r=>[r[2],r[3]]));return f?res(['eV₀ = hf − φ, so slope = h/e',`slope = ${f[0].toFixed(4)} V per 10¹⁴ Hz`],`h = ${(f[0]*16.02).toFixed(2)} × 10⁻³⁴ J s, φ = ${(-f[1]).toFixed(2)} eV`):need('Record two wavelengths for one metal.')},
+graph:{x:2,y:3,xl:'f (×10¹⁴ Hz)',yl:'V₀ (V)',note:'Slope = h/e; intercept = −φ/e. Use one metal.'},theory:'One photon gives its energy to one electron. Emission needs a frequency above the threshold.',traps:'Intensity changes the current, not the stopping voltage.',quiz:[['Doubling intensity doubles',['the current','V₀','f'],0],['Below threshold, bright light gives',['no electrons','fast electrons','slow electrons'],0],['KE max equals',['eV₀','hf','φ'],0]]},
+{aim:'Verify Einstein’s photoelectric equation.',app:['Photocell','Light source and filters','Variable supply','Microammeter','Voltmeter'],vars:'IV: frequency. DV: stopping voltage. Controlled: metal.',f:'e V₀ = h f − φ',leg:{e:'electron charge (C)',h:'Planck constant (J s)',f:'frequency (Hz)',φ:'work function (J)'},units:['','nm','10¹⁴ Hz','V'],badge:'Voltmeter 0.01 V',th:['Maximum KE rises linearly with frequency.','Threshold frequency is φ/h.'],st:['Choose a metal.','Set a wavelength.','Raise V until current stops.','Record V₀.','Plot V₀ against f.'],
+dia:svg('<ellipse cx="180" cy="100" rx="110" ry="65" stroke="#4f46e5" stroke-width="3"/><path d="M120 70V130M240 75V125M120 130V190H240V125" stroke="#4f46e5" stroke-width="3"/><path d="M50 20L115 85" stroke="#7c3aed" stroke-width="4"/>'+lb('Light',40,45,75,45)+lb('Emitter',70,170,118,120)+lb('Collector',300,170,243,115)+lb('Supply',180,205,180,190)),
+ex:[['λ nm','f ×10¹⁴','V₀'],[400,'7.49','0.96'],[300,'9.99','1.99']],work:'slope = (1.99 − 0.96) / 2.50 = 0.413, h = 0.413 × 1.6×10⁻³³ = 6.6×10⁻³⁴ J s',con:'Stopping voltage depends on frequency, not intensity.',tips:['Use one metal per graph.','Trick: the x-intercept is the threshold frequency.','Emission is practically instantaneous.']});
+META[28].leg={e:'electron charge (C)','V₀':'stopping voltage (V)',h:'Planck constant (J s)',f:'frequency (Hz)',φ:'work function (J)'};
+
+const ve=()=>25*.1/(5*S.M),pink=()=>{const d=S.V-ve();return d<0?'rgba(254,249,195,.55)':`rgba(219,39,119,${Math.min(.85,.22+d*.35)})`};
+const bur=()=>{rr(362,20,36,200,8,'#ffffffaa','#475569');box(365,24+S.V*3.8,30,192-S.V*3.8,'#701a75');for(let v=0;v<=50;v+=10){line(398,24+v*3.8,410,24+v*3.8);text(v,414,29+v*3.8)}poly('#94a3b8',372,220,388,220,382,245,378,245)};
+mk(30,{init:()=>({V:0,M:(180+Math.floor(Math.random()*41))/10000,drop:0}),head:['Reading','Burette mL','Flask colour'],
+add(v){S.V=Math.min(50,+(S.V+v).toFixed(2));S.drop=1},
+setup(){ctl('<p>25 mL of 0.100 M Fe²⁺ (Mohr’s salt) + dil. H₂SO₄. KMnO₄ of unknown molarity in burette.</p><p id="out"></p>');[[.05,'1 drop'],[1,'+1 mL'],[5,'+5 mL']].forEach(([v,t])=>btn(t,()=>SIM[30].add(v)));btn('New sample',()=>openLab(30))},
+tick(dt){S.drop=Math.max(0,S.drop-dt*2)},draw(){bg();bur();if(S.drop)oval(380,250+(1-S.drop)*80,4,6,'#86198f');poly(pink(),340,330,420,330,455,400,305,400);g.strokeStyle='#475569';g.lineWidth=3;g.beginPath();g.moveTo(362,265);g.lineTo(362,295);g.lineTo(300,402);g.lineTo(460,402);g.lineTo(398,295);g.lineTo(398,265);g.stroke();rr(280,405,200,8,3,'#fff');screen(540,120,'Burette reading',S.V.toFixed(2));say(S.V<ve()?'Purple colour disappears on swirling.':'<b>Permanent pink</b>')},
+record(){return[rows.length+1,S.V,S.V<ve()?'colourless':'pink']},
+res(){const p=rows.filter(r=>r[2]==='pink').map(r=>r[1]).sort((a,b)=>a-b);if(!p.length)return need('Record the first permanent pink.');return res(['5Fe²⁺ per MnO₄⁻, so M(KMnO₄) = M(Fe) × 25 / (5 × V)',`M = 0.100 × 25 / (5 × ${p[0]})`],`M(KMnO₄) = ${(.5/p[0]).toFixed(4)} mol/L`)},
+graph:{x:0,y:1,xl:'Trial',yl:'Volume (mL)',nofit:true,note:'Concordant end points should lie at nearly the same height.'},theory:'MnO₄⁻ + 8H⁺ + 5Fe²⁺ → Mn²⁺ + 5Fe³⁺ + 4H₂O. KMnO₄ is its own indicator.',traps:'Use dilute H₂SO₄, not HCl or HNO₃. For the dark solution read the top of the meniscus.',quiz:[['The indicator is',['phenolphthalein','KMnO₄ itself','methyl orange'],1],['Mn changes from +7 to',['+2','+4','0'],0],['Acid used is',['HCl','H₂SO₄','HNO₃'],1]]},
+{aim:'Find the molarity of KMnO₄ by redox titration.',app:['Burette','Pipette, 25 mL','Conical flask','0.100 M Mohr’s salt','Dilute H₂SO₄'],vars:'IV: volume of KMnO₄. DV: colour. Controlled: 25 mL Fe²⁺.',f:'M₁V₁ / n₁ = M₂V₂ / n₂',leg:{'M₁':'KMnO₄ molarity','n₁':'1 mole MnO₄⁻','M₂':'Fe²⁺ molarity','n₂':'5 moles Fe²⁺'},units:['no.','mL',''],badge:'Burette 0.1 mL',th:['Permanganate is reduced, iron(II) is oxidised.','The first lasting pink is the end point.'],st:['Pipette Fe²⁺ into the flask.','Add dilute H₂SO₄.','Run KMnO₄ with swirling.','Stop at pale pink.','Repeat until concordant.'],
+dia:svg('<path d="M170 15H190V110L183 130H177L170 110ZM168 140V165L130 210H230L192 165V140" stroke="#4f46e5" stroke-width="3"/><rect x="172" y="30" width="16" height="80" fill="#86198f"/>'+lb('KMnO₄',270,50,190,55)+lb('Stopcock',270,120,185,128)+lb('Fe²⁺ + acid',80,190,160,195)),
+ex:[['Trial','Titre mL'],['1','25.10'],['2','25.00'],['3','25.00']],work:'M = 0.100 × 25 / (5 × 25.00) = 0.0200 mol/L',con:'One mole of permanganate oxidises five moles of Fe²⁺.',tips:['Add quickly at first, then dropwise.','Trick: brown precipitate means too little acid.','Wait for the pink to last 30 seconds.']});
+
+const PH=[['Dilute HCl (0.1 M)',1],['Lemon juice',2.3],['Vinegar',2.9],['Rain water',5.6],['Pure water',7],['Baking soda solution',8.3],['Soap solution',10],['NaOH (0.1 M)',13]];
+const UI=p=>p<3?[0xdc2626,'red']:p<5?[0xf97316,'orange']:p<6.5?[0xeab308,'yellow']:p<7.5?[0x22c55e,'green']:p<9?[0x0d9488,'blue-green']:p<11?[0x2563eb,'blue']:[0x6d28d9,'violet'];
+mk(31,{init:()=>({s:0,d:false}),head:['Trial','Sample','pH','Colour','Nature'],
+setup(){sel('s','Sample',PH.map((x,i)=>[i,x[0]]),()=>S.d=false);btn('Add universal indicator',()=>S.d=true);ctl('<p id="out"></p>')},
+draw(){bg();tube(S.d?hex(UI(PH[S.s][1])[0])+'dd':'#bae6fd99');for(let p=0;p<=14;p++){rr(470,40+p*24,60,22,3,hex(UI(p)[0]));text('pH '+p,540,56+p*24,'#0f172a',12)}say(S.d?`Colour: <b>${UI(PH[S.s][1])[1]}</b>. Compare with the chart.`:'Add the indicator.')},
+record(){if(!S.d){say('Add indicator first.');return null}const[n,p]=PH[S.s];return[rows.length+1,n,p,UI(p)[1],p<6.5?'acidic':p>7.5?'basic':'neutral']},
+res(){const r=lastRow();return res(['[H⁺] = 10<sup>−pH</sup>',`[H⁺] = 10^(−${r[2]})`],`${r[1]}: [H⁺] = ${(10**-r[2]).toExponential(1)} mol/L (${r[4]})`)},
+graph:{x:0,y:2,xl:'Trial',yl:'pH',nofit:true,note:'Compare the pH of your samples.'},theory:'pH = −log₁₀[H⁺]. Below 7 is acidic, above 7 basic at 25 °C.',traps:'One pH unit means a tenfold change in [H⁺].',quiz:[['pH 3 compared with pH 5 has [H⁺]',['2 times','100 times','half'],1],['Universal indicator is green in',['acid','neutral','base'],1],['Rain is slightly acidic due to',['CO₂','N₂','O₂'],0]]},
+{aim:'Find the pH of common solutions.',app:['Test tubes','Universal indicator','Colour chart','Samples','Dropper'],vars:'IV: sample. DV: colour. Controlled: indicator amount.',f:'pH = −log₁₀ [H⁺]',leg:{pH:'acidity scale','[H⁺]':'hydrogen ion concentration (mol/L)'},units:['no.','','','',''],badge:'Chart reading ±1 pH',th:['Universal indicator is a mixture of dyes.','Colour gives an approximate pH.'],st:['Choose a sample.','Add indicator.','Match the colour.','Record.','Repeat for all samples.'],
+dia:svg('<path d="M150 30V165Q150 195 175 195T200 165V30" stroke="#4f46e5" stroke-width="3"/><path d="M153 100H197V165Q197 192 175 192T153 165Z" fill="#22c55e99"/>'+lb('Test tube',270,50,202,60)+lb('Sample + indicator',80,160,153,140)),
+ex:[['Sample','pH','Colour'],['Lemon juice','2.3','red'],['Water','7','green'],['Soap','10','blue']],work:'pH 2.3 → [H⁺] = 10⁻²·³ = 5.0 × 10⁻³ mol/L',con:'Indicator colour classifies solutions as acidic, neutral or basic.',tips:['Use a clean tube for each sample.','Trick: a neutral pH is 7 only at 25 °C.','Use a meter for precise values.']});
+
+const SALT=[['CuSO₄','Cu²⁺','SO₄²⁻'],['FeSO₄','Fe²⁺','SO₄²⁻'],['FeCl₃','Fe³⁺','Cl⁻'],['ZnSO₄','Zn²⁺','SO₄²⁻'],['AlCl₃','Al³⁺','Cl⁻'],['CaCl₂','Ca²⁺','Cl⁻'],['NH₄Cl','NH₄⁺','Cl⁻'],['NH₄Br','NH₄⁺','Br⁻'],['CaI₂','Ca²⁺','I⁻'],['(NH₄)₂CO₃','NH₄⁺','CO₃²⁻']];
+const TESTS=['Dilute HCl','BaCl₂ (acidified)','AgNO₃ (acidified)','NaOH, few drops','NaOH, excess','NH₃(aq), few drops','NH₃(aq), excess'];
+const obs=()=>{const[,c,a]=SALT[S.x],base={'Cu²⁺':0x7dd3fc,'Fe²⁺':0xbbf7d0,'Fe³⁺':0xfbbf24}[c]||0xe0f2fe;let o={c:base,t:'No visible change'};const P=(ppt,t)=>o={c:base,ppt,t},k=S.k;
+if(k===0&&a==='CO₃²⁻')o={c:base,gas:1,t:'Brisk effervescence'};if(k===1&&a==='SO₄²⁻')P(0xffffff,'White precipitate');if(k===2){const p={'Cl⁻':[0xffffff,'White precipitate'],'Br⁻':[0xfef3c7,'Cream precipitate'],'I⁻':[0xfde047,'Yellow precipitate']}[a];p&&P(...p)}
+if(k>=3){const m={'Cu²⁺':[0x38bdf8,'Blue precipitate'],'Fe²⁺':[0x4d7c0f,'Green precipitate'],'Fe³⁺':[0x9a3412,'Red-brown precipitate'],'Zn²⁺':[0xf8fafc,'White precipitate'],'Al³⁺':[0xf1f5f9,'White precipitate'],'Ca²⁺':[0xffffff,'White precipitate']}[c];
+if(c==='NH₄⁺'){if(k<5)o={c:base,gas:1,t:'On warming: pungent gas, red litmus turns blue'}}else if(c==='Ca²⁺'){if(k<5)P(...m)}else if((k===4&&(c==='Zn²⁺'||c==='Al³⁺')))o={c:base,t:'Precipitate dissolves: colourless solution'};else if(k===6&&c==='Cu²⁺')o={c:0x1d4ed8,t:'Precipitate dissolves: deep blue solution'};else if(k===6&&c==='Zn²⁺')o={c:base,t:'Precipitate dissolves: colourless solution'};else P(...m)}return o};
+mk(32,{init:()=>({x:Math.floor(Math.random()*SALT.length),k:-1,gc:'',ga:''}),head:['No.','Test','Observation'],
+setup(){ctl('<p>Identify the unknown salt. Use a fresh portion for each test.</p>');TESTS.forEach((t,i)=>btn(t,()=>S.k=i));ctl('<p id="out"></p>');const pick_=(k,l,v)=>{ctl(`<p>${l} <select id="${k}"><option value="">Choose</option>${[...new Set(v)].map(x=>`<option>${x}</option>`).join('')}</select></p>`);$('#'+k).onchange=e=>S[k]=e.target.value};pick_('gc','Cation',SALT.map(s=>s[1]));pick_('ga','Anion',SALT.map(s=>s[2]));btn('Check answer',()=>{const[n,c,a]=SALT[S.x];S.ans=S.gc===c&&S.ga===a?`✓ Correct: ${n}`:`${S.gc===c?'Cation ✓':'Cation ✗'}, ${S.ga===a?'anion ✓':'anion ✗'}`});btn('New unknown',()=>openLab(32))},
+draw(){bg();const o=obs();tube(hex(o.c)+'bb',o.ppt===undefined?null:hex(o.ppt),o.gas);text(S.k<0?'Choose a reagent':TESTS[S.k],460,100,'#1e3a8a',18);say(`${S.k<0?'':o.t}${S.ans?`<br><b>${S.ans}</b>`:''}`)},
+record(){if(S.k<0){say('Run a test first.');return null}return[rows.length+1,TESTS[S.k],obs().t]},
+res(){const[n,c,a]=SALT[S.x];return res(rows.map(r=>`${r[1]}: ${r[2]}`),S.ans&&S.ans[0]==='✓'?`Salt: ${n} (${c}, ${a})`:'Choose the ions and check your answer')},
+graph:{none:true,note:'Qualitative analysis has no graph.'},theory:'Ions are identified from precipitate colours, their solubility in excess reagent and gases evolved.',traps:'Add reagent drop by drop before adding excess. Acidify before AgNO₃ and BaCl₂.',quiz:[['Zn²⁺ with excess NH₃',['dissolves','stays','turns blue'],0],['A cream precipitate with AgNO₃ shows',['Cl⁻','Br⁻','I⁻'],1],['Al³⁺ and Zn²⁺ differ with excess',['NH₃','NaOH','water'],0]]},
+{aim:'Identify the cation and anion in an unknown salt.',app:['Test tubes','Dil. HCl, BaCl₂, AgNO₃','NaOH and NH₃','Red litmus','Burner'],vars:'IV: reagent. DV: observation. Controlled: same salt.',f:'Ag⁺ + Cl⁻ → AgCl↓ &nbsp;|&nbsp; Ba²⁺ + SO₄²⁻ → BaSO₄↓',leg:{'↓':'precipitate',aq:'dissolved in water'},units:['','',''],badge:'Qualitative',th:['Each ion has a characteristic test.','Confirm with more than one observation.'],st:['Test the anion.','Add NaOH dropwise, then excess.','Repeat with ammonia.','Record each observation.','Name the ions.'],
+dia:svg('<path d="M150 30V165Q150 195 175 195T200 165V30M165 10V60" stroke="#4f46e5" stroke-width="3"/><path d="M153 150H197V165Q197 192 175 192T153 165Z" fill="#38bdf8"/>'+lb('Dropper',80,30,163,30)+lb('Test tube',270,80,202,90)+lb('Precipitate',270,170,195,170)),
+ex:[['Test','Observation'],['BaCl₂','White precipitate'],['NaOH few','Blue precipitate'],['NH₃ excess','Deep blue solution']],work:'These show SO₄²⁻ and Cu²⁺: the salt is CuSO₄',con:'Systematic tests identify both ions.',tips:['Note colour before and after excess.','Trick: Ca²⁺ gives no visible precipitate with ammonia.','Wear goggles.']});
+}
+
+experimentsData.forEach(e=>Object.assign(e,{title:e.name,built:!!SIM[e.id]},SIM[e.id]?{aim:META[e.id].aim,theory:SIM[e.id].theory,columns:SIM[e.id].head,graphConfig:SIM[e.id].graph,viva:SIM[e.id].quiz}:{}));
+
+
+function graph(t){if(cur.graph.none){t.innerHTML=`<p>${cur.graph.note}</p>`;return}const G=cur.graph,p=rows.map(r=>[r[G.x],r[G.y]]),f=G.nofit||S.nofit?null:fit(p);t.innerHTML=`<canvas width="640" height="320" style="max-width:640px"></canvas><p>${f?`Slope <b>${f[0].toFixed(3)}</b>, intercept <b>${f[1].toFixed(3)}</b><br>`:''}${G.note}</p>`;
+ const c=t.firstChild.getContext('2d');const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),x0=Math.min(0,...xs),x1=Math.max(1,...xs)*1.1,y0=Math.min(0,...ys),y1=Math.max(1,...ys)*1.1,X=x=>50+(x-x0)/(x1-x0)*570,Y=y=>280-(y-y0)/(y1-y0)*260;
+ c.strokeStyle='#0f172a';c.strokeRect(50,20,570,260);c.fillStyle='#0f172a';c.fillText(G.xl,300,312);c.fillText(G.yl,4,12);
+ for(let k=0;k<=5;k++){const x=x0+(x1-x0)*k/5,y=y0+(y1-y0)*k/5;c.save();c.strokeStyle='#e2e8f0';c.beginPath();c.moveTo(X(x),20);c.lineTo(X(x),280);c.moveTo(50,Y(y));c.lineTo(620,Y(y));c.stroke();c.restore();c.fillText(x.toFixed(1),X(x)-8,294);c.fillText(y.toFixed(1),18,Y(y)+3)}
+ if(f){c.strokeStyle='#10b981';c.beginPath();c.moveTo(X(Math.min(...xs)),Y(f[0]*Math.min(...xs)+f[1]));c.lineTo(X(Math.max(...xs)),Y(f[0]*Math.max(...xs)+f[1]));c.stroke()}
+ c.fillStyle='#0284c7';p.forEach(q=>{c.beginPath();c.arc(X(q[0]),Y(q[1]),4,0,7);c.fill()});
+ const el=t.firstChild,img=c.getImageData(0,0,640,320);el.onpointermove=ev=>{const r=el.getBoundingClientRect(),px=(ev.clientX-r.left)*640/r.width,py=(ev.clientY-r.top)*320/r.height;c.putImageData(img,0,0);if(px<50||px>620||py<20||py>280)return;c.fillStyle='#94a3b8';c.fillRect(px,20,1,260);c.fillRect(50,py,570,1);c.fillStyle='#0f172a';c.fillText(`${(x0+(px-50)/570*(x1-x0)).toFixed(2)}, ${(y0+(280-py)/260*(y1-y0)).toFixed(2)}`,Math.min(px+6,540),py-6)}}
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);cur.down&&cur.down(...at(e))};cv.onpointermove=e=>cur.move&&cur.move(...at(e));cv.onpointerup=cv.onpointercancel=()=>S.drag=false;
+function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(cur&&!$('#lab').hidden){if(!paused){T+=dt;cur.tick&&cur.tick(dt)}g.clearRect(0,0,760,440);cur.draw()}requestAnimationFrame(loop)}
+$('#back').onclick=()=>{$('#lab').hidden=true;$('#home').hidden=false};$('#theme').onclick=()=>document.body.classList.toggle('dark');$('#q').oninput=list;list();requestAnimationFrame(loop);
+</script></body></html>
