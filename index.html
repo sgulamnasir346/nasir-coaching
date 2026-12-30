@@ -22,6 +22,20 @@
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
+<style>
+/* ===== Header alignment fix ===== */
+header .nav-container{width:94%;max-width:1360px}
+.logo{font-size:1.2rem;white-space:nowrap;flex-shrink:0}
+.nav-links{gap:18px;font-size:.95rem}
+.nav-links a{white-space:nowrap}
+.nav-links .btn-nav{display:inline-block}
+@media(max-width:1240px){
+    .nav-links{display:none;flex-direction:column;position:absolute;top:80px;left:0;width:100%;max-height:calc(100vh - 80px);overflow-y:auto;background:var(--white);box-shadow:0 10px 20px rgba(0,0,0,0.1);padding:20px 0;text-align:center}
+    .nav-links.active{display:flex}
+    .hamburger{display:block}
+}
+@media(max-width:400px){.logo{font-size:1rem}}
+</style>
 </head>
 <body>
 
